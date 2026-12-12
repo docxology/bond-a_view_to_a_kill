@@ -115,7 +115,7 @@ Defines `MissionScenario`, the frozen dataclass of tunable knobs
 `cover_sigma`, `acquisition_budget`, `cover_bankroll`, `market_overround`,
 `acquired_firms`), plus `scenario_from_config()` which builds one from a
 config `experiment:` block and `DEFAULT_SCENARIO` which is pinned equal to
-`manuscript/config.yaml` by `tests/test_metrics_scenario.py`. The legacy
+`docs/manuscript/config.yaml` by `tests/test_metrics_scenario.py`. The legacy
 constants `FLOOD_PARAMS`, `ACQUIRED_FIRMS`, `COVER_BOOST`, `COVER_SIGMA`,
 `ACQUISITION_BUDGET`, `COVER_BANKROLL` are views on `DEFAULT_SCENARIO`, not
 independent values.
@@ -134,7 +134,7 @@ numerical scheme, not scenario choices, and surface as `CORE_*` tokens.
 
 ### `manuscript_variables.py` and `figures/plots.py`
 
-`generate_variables()` reads `manuscript/config.yaml`, converts its
+`generate_variables()` reads `docs/manuscript/config.yaml`, converts its
 `experiment:` block to a `MissionScenario`, computes the metrics **from that
 scenario**, and merges the two into the token map; `resolve_manuscript_tree()`
 substitutes those

@@ -14,7 +14,7 @@ imports ``bond_api.protocol`` at module level, so the fallback silently did
 not hold — ``tests/test_bond_api_fallback.py`` now pins it.
 
 **Every metric group is a function of a :class:`MissionScenario`.** The knobs
-in ``manuscript/config.yaml`` are turned into a scenario by
+in ``docs/manuscript/config.yaml`` are turned into a scenario by
 :func:`scenario_from_config` and threaded all the way down into the pure
 models, so changing a knob changes the computed numbers — not just the
 ``CONFIG_*`` tokens that echo the file back. :data:`DEFAULT_SCENARIO` is the
@@ -75,7 +75,7 @@ FLOOD_DT = 1.0
 
 @dataclass(frozen=True)
 class MissionScenario:
-    """The tunable ZORIN scenario — the knobs ``manuscript/config.yaml`` owns.
+    """The tunable ZORIN scenario — the knobs ``docs/manuscript/config.yaml`` owns.
 
     Every field is consumed by at least one metric group (proved by
     ``tests/test_metrics_scenario.py::test_every_scenario_knob_moves_a_metric``).
@@ -173,7 +173,7 @@ def scenario_from_config(experiment: Mapping[str, Any]) -> MissionScenario:
 
 
 #: The scenario used when a caller supplies none. Pinned equal to
-#: ``manuscript/config.yaml`` by ``tests/test_metrics_scenario.py``.
+#: ``docs/manuscript/config.yaml`` by ``tests/test_metrics_scenario.py``.
 DEFAULT_SCENARIO = MissionScenario(
     flood_ingress_rate=10.0,
     flood_horizon=900.0,

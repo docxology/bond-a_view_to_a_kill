@@ -22,7 +22,7 @@ structure forces — six pure modules in total:
 | Sabotage | `mine_flood.py` — mass-conserving head-driven Euler water-ingress simulation over a chamber/tunnel network | `valley_impact.py` — flood-to-surface coupling; water table under each fab, capacity lost, victims vs survivors |
 | Cover | `race_analytics.py` — normalized speed indices, EWMA form ratings, softmax win probabilities, signal-detection risk | `race_market.py` — decimal odds under an overround, value edge, Kelly staking, cover-bankroll plan |
 
-`metrics.py` defines `MissionScenario` — the knobs `manuscript/config.yaml`
+`metrics.py` defines `MissionScenario` — the knobs `docs/manuscript/config.yaml`
 owns — and evaluates all six models against a scenario into named metric
 groups; every knob must move a group (`tests/test_metrics_scenario.py`). `mission.py` wraps those groups in the FROZEN
 `bond_api.MissionProvider` protocol and is the **only** module that imports
@@ -41,6 +41,8 @@ groups; every knob must move a group (`tests/test_metrics_scenario.py`). `missio
 Package-root docs: [`../README.md`](../README.md) (what the package is and how
 to run it), [`../AGENTS.md`](../AGENTS.md) (build / test / verify), and
 [`../TODO.md`](../TODO.md) (remaining work). The manuscript carries its own
-guides at [`../manuscript/README.md`](../manuscript/README.md),
-[`../manuscript/AGENTS.md`](../manuscript/AGENTS.md), and
-[`../manuscript/SYNTAX.md`](../manuscript/SYNTAX.md).
+guides at [`manuscript/README.md`](manuscript/README.md),
+[`manuscript/AGENTS.md`](manuscript/AGENTS.md), and
+[`manuscript/SYNTAX.md`](manuscript/SYNTAX.md).
+[`MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md) records the
+publication boundary.

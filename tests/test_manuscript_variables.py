@@ -14,7 +14,7 @@ from a_view_to_a_kill import mission
 from a_view_to_a_kill import race_analytics as race
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-MANUSCRIPT = PACKAGE_ROOT / "manuscript"
+MANUSCRIPT = PACKAGE_ROOT / "docs" / "manuscript"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 

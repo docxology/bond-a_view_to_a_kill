@@ -34,7 +34,7 @@ Reading order is mandatory, not advisory:
 | **This file** | All modifications |
 | [`architecture.md`](architecture.md) | Any file-boundary change (pure core / metrics / adapter / scripts) and the frozen protocol contract |
 | [`testing_philosophy.md`](testing_philosophy.md) | Any test modification |
-| [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md) | Any manuscript edit |
+| [`manuscript/AGENTS.md`](manuscript/AGENTS.md) | Any manuscript edit |
 
 ---
 
@@ -63,7 +63,7 @@ If coverage drops, fix the gap — do not delete tests.
   `mine_flood.py`, `valley_impact.py`, `race_analytics.py`, `race_market.py`)
   contain **all** mathematics: no file I/O, no `bond_api`, no `infrastructure`,
   no randomness, no wall clock.
-- `metrics.py` defines `MissionScenario` (the knobs `manuscript/config.yaml`
+- `metrics.py` defines `MissionScenario` (the knobs `docs/manuscript/config.yaml`
   owns) and evaluates the core into six named metric groups, each a function of
   a scenario. It is protocol-free.
 - `mission.py` is the **only** module that imports `bond_api`. It adapts the
@@ -122,8 +122,8 @@ observe a missing dependency, use a real import hook (see
 
 ## Rule 7: Never hand-author a metric
 
-Every number in `manuscript/*.md` arrives as a double-brace token computed by
-`manuscript_variables.py` from `manuscript/config.yaml` plus the live metric
+Every number in `docs/manuscript/*.md` arrives as a double-brace token computed by
+`manuscript_variables.py` from `docs/manuscript/config.yaml` plus the live metric
 payload. This includes structural model constants (discharge coefficient,
 detection threshold, par pace, seed) — they are surfaced as `CORE_*` tokens
 precisely so prose cannot drift from the code. To add a number: add the key to

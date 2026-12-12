@@ -59,7 +59,7 @@ quoting a number in prose, which goes stale silently.
 Everything is deterministic: fixed datasets, mission seed 1985, no random
 draws, and **no wall clock read anywhere in the pipeline**. The manuscript's
 provenance stamp is `MANUSCRIPT_DATE`, read from `paper.date` in
-`manuscript/config.yaml` — a committed value — and `Provenance.wall_time_s` is
+`docs/manuscript/config.yaml` — a committed value — and `Provenance.wall_time_s` is
 fixed at `0.0` for the same reason: a real duration would make the mission
 report non-reproducible.
 

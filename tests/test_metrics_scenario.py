@@ -35,7 +35,7 @@ from a_view_to_a_kill import manuscript_variables as msv
 from a_view_to_a_kill import metrics
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 
 def _config() -> dict[str, Any]:

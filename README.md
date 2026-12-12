@@ -57,9 +57,9 @@ problem, once as the *decision* that structure forces.
 | `valley_impact.py` | Couples the flood to the surface: water table under each fabrication plant, earliest inoperable time, fraction of valley fabricating capacity lost, victim/survivor split. |
 | `race_analytics.py` | Race-form cover analytics: going- and weight-corrected speed indices, EWMA form ratings, softmax win probabilities, signal-detection cover risk, expected value of the manipulation. |
 | `race_market.py` | Cover finance: decimal odds under a bookmaker overround, implied probability, value edge, Kelly staking, and the full cover-bankroll plan. |
-| `metrics.py` | `MissionScenario` — the tunable knobs `manuscript/config.yaml` owns (flood parameters, race halflife, cover boost/sigma, acquisition budget and set, bankroll, overround) — plus the six metric groups, each a function of a scenario. Seed 1985 and the Euler timestep stay module constants. Protocol-free. |
+| `metrics.py` | `MissionScenario` — the tunable knobs `docs/manuscript/config.yaml` owns (flood parameters, race halflife, cover boost/sigma, acquisition budget and set, bankroll, overround) — plus the six metric groups, each a function of a scenario. Seed 1985 and the Euler timestep stay module constants. Protocol-free. |
 | `mission.py` | The thin BOND-API adapter: the FROZEN `MissionProvider` plus the module-level `gadget_registry`. The **only** module importing `bond_api`. |
-| `manuscript_variables.py` | Computes every manuscript token from `manuscript/config.yaml` + the live metric payload, and resolves the manuscript tree in strict mode. |
+| `manuscript_variables.py` | Computes every manuscript token from `docs/manuscript/config.yaml` + the live metric payload, and resolves the manuscript tree in strict mode. |
 | `figures/plots.py` | Five deterministic PNG figures: choke points, acquisition curve, flood curve, valley impact, race cover. |
 
 ## The MissionProvider surface
@@ -114,7 +114,7 @@ Determinism is part of the gate, not a slogan: running
 `scripts/z_generate_manuscript_variables.py` twice on one pinned interpreter
 writes a byte-identical `output/` tree — JSON payload, resolved manuscript
 sections, and figures alike. Nothing in the pipeline reads a wall clock; the
-manuscript's provenance stamp is `paper.date` from `manuscript/config.yaml`.
+manuscript's provenance stamp is `paper.date` from `docs/manuscript/config.yaml`.
 `tests/test_regeneration_determinism.py` proves it by running the real
 generator twice and diffing the bytes, rather than by injecting a fixed clock.
 
@@ -129,7 +129,7 @@ quoted here, so this file cannot go stale.
 [`agent_instructions.md`](docs/agent_instructions.md) (read first),
 [`architecture.md`](docs/architecture.md) (module-by-module design and the
 frozen protocol), and [`testing_philosophy.md`](docs/testing_philosophy.md).
-[`manuscript/`](manuscript/) holds the paper — every number in it is an
+[`docs/manuscript/`](docs/manuscript/) holds the paper — every number in it is an
 injected token, never hand-authored. [`TODO.md`](TODO.md) tracks remaining
 work.
 

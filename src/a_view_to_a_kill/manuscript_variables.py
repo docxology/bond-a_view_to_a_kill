@@ -1,7 +1,7 @@
 """ZORIN manuscript variable hydration.
 
-Every ``{{TOKEN}}`` in ``manuscript/*.md`` resolves through
-:func:`generate_variables`, which reads ``manuscript/config.yaml`` plus the
+Every ``{{TOKEN}}`` in ``docs/manuscript/*.md`` resolves through
+:func:`generate_variables`, which reads ``docs/manuscript/config.yaml`` plus the
 deterministic mission metrics computed by the pure domain core. Metrics are
 never hand-authored in prose: they flow through this module so the manuscript
 cannot drift from the code.
@@ -21,7 +21,7 @@ wrapper); the live cross-reference gate lives in
 ``tests/test_manuscript_variables.py``.
 
 **No wall clock reaches a persisted artifact.** Every token is a function of
-committed inputs only — ``manuscript/config.yaml``, the pure domain core, and
+committed inputs only — ``docs/manuscript/config.yaml``, the pure domain core, and
 the interpreter version. The provenance date rendered into the manuscript
 (``MANUSCRIPT_DATE``) is read from ``paper.date`` in the config, never from
 ``datetime.now()``. That is what makes the byte-identical-rerun claim in
@@ -58,13 +58,13 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -107,7 +107,7 @@ def generate_variables(
     """Compute the ``{{TOKEN}}`` → value mapping for the ZORIN manuscript.
 
     Args:
-        config_path: Override for ``manuscript/config.yaml``.
+        config_path: Override for ``docs/manuscript/config.yaml``.
         require_outputs: When True (default), verify that **every** metric
             group in :data:`REQUIRED_METRIC_GROUPS` is populated — the
             strict-mode gate the pipeline asserts before rendering. Any one
@@ -298,7 +298,7 @@ def resolve_manuscript_tree(
     manuscript_dir = (
         Path(manuscript_dir)
         if manuscript_dir is not None
-        else PACKAGE_ROOT / "manuscript"
+        else PACKAGE_ROOT / "docs" / "manuscript"
     )
     output_dir = (
         Path(output_dir)

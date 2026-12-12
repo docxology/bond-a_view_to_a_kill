@@ -41,3 +41,11 @@ That writes `output/data/manuscript_variables.json`, the resolved sections to
 `output/manuscript/`, and the five figures to `output/figures/`.
 
 See `SYNTAX.md` for token/figure syntax and `AGENTS.md` for editing rules.
+
+## Generated output and fixture roles
+
+`output/manuscript/` is the generated render target: the token-hydrated copies
+written by `scripts/z_generate_manuscript_variables.py`. It is git-ignored,
+regenerable output and never a source copy — edit the sections here, not there.
+This repository carries no `_template_resources/` or other fixture manuscript
+tree.
