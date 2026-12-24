@@ -27,8 +27,9 @@ Concepts implemented
   and measure how much of the downstream network loses its supply path.
 * ``monopoly_share`` / ``post_elimination_hhi`` — the ZORIN attack model:
   what market share ZORIN controls, and how concentrated the market becomes,
-  once every independent competitor is eliminated and selected firms are
-  acquired.
+  once selected firms are acquired and their capacity is merged into ZORIN's
+  holdings. Non-acquired competitors stay in the market denominator, so both
+  measure post-acquisition concentration rather than literal elimination.
 """
 
 from __future__ import annotations
@@ -326,13 +327,12 @@ def _zorin_owned(chain: SupplyChain) -> set[str]:
 
 
 def monopoly_share(chain: SupplyChain, acquired: Iterable[str] = ()) -> dict[str, float]:
-    """ZORIN's capacity market share per supply stage once every independent
-    competitor is eliminated and ``acquired`` firms are absorbed as ZORIN's.
+    """ZORIN's capacity market share per supply stage after ``acquired`` firms
+    are merged into ZORIN's holdings.
 
-    Every firm not ZORIN-owned and not in ``acquired`` is removed from the
-    market; ZORIN's share is his surviving capacity over the surviving
-    market within each stage. Stages where ZORIN holds none are reported as
-    ``0.0``.
+    Non-acquired competitors remain in each stage's denominator; ZORIN's share
+    is the combined capacity of ZORIN-owned and acquired firms over all stage
+    capacity. Stages where ZORIN holds none are reported as ``0.0``.
     """
     acquired_set = set(acquired)
     names = {s.name for s in chain.suppliers}
@@ -354,11 +354,12 @@ def monopoly_share(chain: SupplyChain, acquired: Iterable[str] = ()) -> dict[str
 
 
 def post_elimination_hhi(chain: SupplyChain, acquired: Iterable[str] = ()) -> float:
-    """Market-wide HHI after the ZORIN elimination attack.
+    """Market-wide HHI after the ZORIN acquisition attack.
 
-    Independent competitors are removed (starve the market); acquired firms
-    are merged into a single ZORIN entity. The resulting HHI measures how
-    close to a monopoly the attack brings the whole supply chain.
+    ZORIN-owned and acquired firms are merged into a single ZORIN entity while
+    every non-acquired competitor remains in the market. The function keeps its
+    historical name, but the quantity is post-acquisition concentration, not
+    the 10,000 of a market whose other competitors have been eliminated.
     """
     acquired_set = set(acquired)
     names = {s.name for s in chain.suppliers}

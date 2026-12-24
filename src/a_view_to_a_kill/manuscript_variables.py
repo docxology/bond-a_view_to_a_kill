@@ -55,6 +55,7 @@ __all__ = [
     "package_module_names",
     "render_counts_markdown",
     "resolve_manuscript_tree",
+    "scenario_from_config_file",
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
@@ -71,10 +72,23 @@ def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, A
     with path.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
     if not isinstance(data, dict):
-        raise ValueError(
-            f"manuscript config must be a top-level mapping, got {type(data).__name__}"
-        )
+        raise ValueError(f"manuscript config must be a top-level mapping, got {type(data).__name__}")
     return data
+
+
+def scenario_from_config_file(
+    config_path: str | Path | None = None,
+) -> metrics_module.MissionScenario:
+    """Build the :class:`MissionScenario` the manuscript config prescribes.
+
+    The figure pipeline uses the same scenario as the token pipeline, so a
+    config edit cannot move the prose while leaving the plots on the default.
+    """
+    config = load_manuscript_config(config_path)
+    experiment = config.get("experiment", {})
+    if not isinstance(experiment, dict):
+        raise ValueError("manuscript config 'experiment' section must be a mapping")
+    return metrics_module.scenario_from_config(experiment)
 
 
 def _fmt(value: object, digits: int = 4) -> str:
@@ -151,15 +165,11 @@ def generate_variables(
         )
 
     scenario = metrics_module.scenario_from_config(experiment)
-    computed = (
-        metrics_module.run_mission_metrics(scenario) if metrics is None else metrics
-    )
+    computed = metrics_module.run_mission_metrics(scenario) if metrics is None else metrics
     if require_outputs:
         empty = [group for group in REQUIRED_METRIC_GROUPS if not computed.get(group)]
         if empty:
-            raise ValueError(
-                f"mission metric groups are empty — the pure core failed to compute: {empty}"
-            )
+            raise ValueError(f"mission metric groups are empty — the pure core failed to compute: {empty}")
 
     chip_m = computed["chip"]
     flood_m = computed["flood"]
@@ -227,7 +237,11 @@ def generate_variables(
         "FLOOD_FRACTION": _fmt(flood_m["flooded_fraction"], 3),
         "FLOOD_CRITICAL_INGRESS": str(flood_m["critical_ingress"][0]),
         "FLOOD_WATER_BALANCE": "{:.1e}".format(float(flood_m["water_balance_error"])),
-        "FLOOD_VAULT_TIME": _fmt(flood_m["vault_flood_time"], 1),
+        "FLOOD_VAULT_TIME": (
+            "not reached within the horizon"
+            if flood_m["vault_flood_time"] is None
+            else f"{float(flood_m['vault_flood_time']):.1f} s"
+        ),
         # computed valley-impact metrics
         "VALLEY_FABS": str(valley_m["fabs"]),
         "VALLEY_LOSS": _fmt(valley_m["capacity_loss"], 3),
@@ -295,16 +309,8 @@ def resolve_manuscript_tree(
 
     Returns the output directory and the sorted list of resolved file names.
     """
-    manuscript_dir = (
-        Path(manuscript_dir)
-        if manuscript_dir is not None
-        else PACKAGE_ROOT / "docs" / "manuscript"
-    )
-    output_dir = (
-        Path(output_dir)
-        if output_dir is not None
-        else PACKAGE_ROOT / "output" / "manuscript"
-    )
+    manuscript_dir = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs" / "manuscript"
+    output_dir = Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"
     resolved: list[str] = []
     for source in sorted(manuscript_dir.glob("[0-9][0-9]_*.md")):
         text = source.read_text(encoding="utf-8")
@@ -312,9 +318,7 @@ def resolve_manuscript_tree(
             text = text.replace("{{" + token + "}}", value)
         unresolved = sorted(set(_TOKEN_RE.findall(text)))
         if unresolved and strict:
-            raise ValueError(
-                f"unresolved manuscript tokens in {source.name}: {unresolved}"
-            )
+            raise ValueError(f"unresolved manuscript tokens in {source.name}: {unresolved}")
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / source.name).write_text(text, encoding="utf-8")
         resolved.append(source.name)
@@ -341,9 +345,7 @@ _RECORDED_COUNTS: dict[str, str | int | tuple[str, ...]] = {
         "race_analytics",
         "race_market",
     ),
-    "metric_layer": (
-        "`metrics` (six groups: chip / flood / race / acquisition / valley / market)"
-    ),
+    "metric_layer": ("`metrics` (six groups: chip / flood / race / acquisition / valley / market)"),
     "tokens": 87,
     "figures": 5,
 }

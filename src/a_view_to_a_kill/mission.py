@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
+from typing import Any
 
 from a_view_to_a_kill.metrics import (
     ACQUIRED_FIRMS,
@@ -33,9 +35,11 @@ from a_view_to_a_kill.metrics import (
     COVER_BANKROLL,
     COVER_BOOST,
     COVER_SIGMA,
+    DEFAULT_SCENARIO,
     FLOOD_PARAMS,
     PACKAGE_VERSION,
     SEED,
+    MissionScenario,
     acquisition_metrics,
     chip_metrics,
     flood_metrics,
@@ -101,6 +105,46 @@ def _input_hash(plan: MissionPlan) -> str:
         separators=(",", ":"),
     )
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _scenario_from_plan(plan: MissionPlan) -> MissionScenario:
+    """Derive the executed scenario from the plan's step parameters.
+
+    Only knobs a step actually carries override :data:`DEFAULT_SCENARIO`; a
+    partial plan still executes deterministically. Unsupported ingress
+    chambers are rejected rather than silently ignored, because the metric
+    layer only simulates the ``adit`` entry.
+    """
+    overrides: dict[str, Any] = {}
+    for step in plan.steps:
+        params = step.params
+        if step.name == "supply_chain" and "acquire" in params:
+            acquire = params["acquire"]
+            if isinstance(acquire, str) or not isinstance(acquire, (list, tuple)):
+                raise ValueError("supply_chain.acquire must be a list of firm names")
+            overrides["acquired_firms"] = tuple(str(name) for name in acquire)
+        elif step.name == "acquisition" and "budget" in params:
+            overrides["acquisition_budget"] = params["budget"]
+        elif step.name == "mine_flood":
+            if "ingress" in params and params["ingress"] != "adit":
+                raise ValueError(f"mine_flood.ingress must be 'adit', got {params['ingress']!r}")
+            if "ingress_rate" in params:
+                overrides["flood_ingress_rate"] = params["ingress_rate"]
+        elif step.name == "valley" and "horizon" in params:
+            overrides["flood_horizon"] = params["horizon"]
+        elif step.name == "race_cover":
+            if "boost" in params:
+                overrides["cover_boost"] = params["boost"]
+            if "halflife" in params:
+                overrides["race_halflife"] = params["halflife"]
+            if "sigma" in params:
+                overrides["cover_sigma"] = params["sigma"]
+        elif step.name == "market":
+            if "bankroll" in params:
+                overrides["cover_bankroll"] = params["bankroll"]
+            if "overround" in params:
+                overrides["market_overround"] = params["overround"]
+    return replace(DEFAULT_SCENARIO, **overrides)
 
 
 class MissionProvider:  # noqa: N801 — class name fixed by the discovery contract
@@ -197,17 +241,37 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
             steps=(
                 Step(name="supply_chain", action="analyze_choke_points", params={"acquire": list(ACQUIRED_FIRMS)}),
                 Step(name="acquisition", action="optimize_monopoly", params={"budget": ACQUISITION_BUDGET}),
-                Step(name="mine_flood", action="simulate_water_ingress", params={"ingress": "adit"}),
+                Step(
+                    name="mine_flood",
+                    action="simulate_water_ingress",
+                    params={"ingress": "adit", "ingress_rate": FLOOD_PARAMS.ingress_rate},
+                ),
                 Step(name="valley", action="couple_flood_to_surface", params={"horizon": FLOOD_PARAMS.horizon}),
-                Step(name="race_cover", action="score_form_and_cover", params={"boost": COVER_BOOST}),
-                Step(name="market", action="score_cover_finance", params={"bankroll": COVER_BANKROLL}),
+                Step(
+                    name="race_cover",
+                    action="score_form_and_cover",
+                    params={
+                        "boost": COVER_BOOST,
+                        "halflife": DEFAULT_SCENARIO.race_halflife,
+                        "sigma": COVER_SIGMA,
+                    },
+                ),
+                Step(
+                    name="market",
+                    action="score_cover_finance",
+                    params={
+                        "bankroll": COVER_BANKROLL,
+                        "overround": DEFAULT_SCENARIO.market_overround,
+                    },
+                ),
                 Step(name="verify", action="check_conservation_and_determinism", params={"seed": SEED}),
             )
         )
 
     def execute(self, plan: MissionPlan) -> MissionOutcome:
         """Run the plan's computations and return a deterministic outcome."""
-        results = run_mission_metrics()
+        scenario = _scenario_from_plan(plan)
+        results = run_mission_metrics(scenario)
         results["steps_completed"] = [step.name for step in plan.steps]
         return MissionOutcome(
             success=True,

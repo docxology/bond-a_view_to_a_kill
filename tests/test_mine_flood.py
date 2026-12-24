@@ -201,3 +201,26 @@ def test_default_scenario_floods_partially() -> None:
     result = flood.simulate_flood(mine, ("adit",), params)
     fraction = flood.flooded_fraction(result, params.horizon)
     assert 0.0 < fraction < 1.0
+
+
+def test_non_multiple_horizon_conserves_mass_on_realized_grid() -> None:
+    """A fractional final step must not desynchronise times from water volume."""
+    mine = flood.build_default_mine()
+    params = flood.FloodParams(ingress_rate=10.0, horizon=10.5, dt=1.0)
+    result = flood.simulate_flood(mine, ("adit",), params)
+    assert result.times[0] == 0.0
+    assert result.times[-1] == pytest.approx(10.5)
+    assert len(result.times) == 12
+    assert result.times[-1] - result.times[-2] == pytest.approx(0.5)
+    assert flood.water_balance_error(result) < 1e-12
+    # the state sampled just before the end is the 10.0 s gridpoint, not a
+    # fixed-dt floor index
+    assert flood.flooded_fraction(result, 10.49) == flood.flooded_fraction(result, 10.0)
+
+
+def test_non_multiple_horizon_flood_time_uses_final_partial_step() -> None:
+    chamber = flood.Chamber("only", volume=105.0, area=45.0, elevation=0.0)
+    mine = flood.MineNetwork(chambers=(chamber,), tunnels=())
+    params = flood.FloodParams(ingress_rate=10.0, horizon=10.5, dt=1.0)
+    result = flood.simulate_flood(mine, ("only",), params)
+    assert flood.flooded_at(result, "only") == pytest.approx(10.5)

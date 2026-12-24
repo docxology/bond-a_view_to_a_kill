@@ -1,0 +1,59 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install pinned dependencies
+        run: uv sync --extra dev --frozen
+
+      - name: Test with coverage gate
+        run: uv run pytest tests/ --cov=src --cov-fail-under=90 -q
+
+      - name: Lint
+        run: uv run ruff check src/ scripts/ tests/
+
+      - name: Format check
+        run: uv run ruff format --check src/ scripts/ tests/
+
+      - name: Type check
+        run: uv run mypy src/ scripts/
+
+      - name: Vendored provenance check
+        run: uv run python scripts/vendor.py --check
+
+      - name: Generate manuscript (strict tokens and deterministic figures)
+        run: uv run python scripts/z_generate_manuscript_variables.py
+
+      - name: Architecture and no-mock hygiene
+        run: |
+          if rg -n "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**' --glob '!output/**'; then
+            echo "leftover template lineage string" >&2
+            exit 1
+          fi
+          if grep -nrE "^(from|import) infrastructure" src/; then
+            echo "infrastructure import in src/" >&2
+            exit 1
+          fi
+          if grep -rn "unittest.mock\|MagicMock\|mocker\." tests/; then
+            echo "mock usage in tests/" >&2
+            exit 1
+          fi

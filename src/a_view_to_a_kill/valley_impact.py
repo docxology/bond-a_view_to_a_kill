@@ -28,7 +28,7 @@ Pure domain logic: imports only ``mine_flood``; no I/O, no randomness, no
 
 from __future__ import annotations
 
-import math
+from bisect import bisect_right
 from dataclasses import dataclass
 from typing import Any, Iterable
 
@@ -117,7 +117,8 @@ def chamber_level_at(
     if t < 0.0:
         raise ValueError("t must be non-negative")
     i = result.chamber_names.index(chamber)
-    step = max(0, min(int(math.floor(t / result.params.dt)), len(result.times) - 1))
+    step = bisect_right(result.times, t) - 1
+    step = max(0, min(step, len(result.times) - 1))
     volume = float(result.volumes[i, step])
     chamber_obj = _chamber_by_name(network, chamber)
     return float(chamber_obj.elevation + volume / chamber_obj.area)

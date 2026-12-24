@@ -6,8 +6,9 @@ buy), which subset best corners the market? This module answers it two ways:
 
 * :func:`optimal_acquisition` — exhaustive search over every budget-sized
   subset of the acquireable independent fabricators, scoring each by a chosen
-  objective (market-wide post-elimination HHI, or ZORIN's fabrication capacity
-  share), with deterministic tie-breaking (lexicographically smallest set).
+  objective (market-wide post-acquisition HHI, or ZORIN's fabrication
+  capacity share), with deterministic tie-breaking (lexicographically
+  smallest set).
 * :func:`greedy_acquisition` — a deterministic hill-climbing baseline that
   adds, one at a time, the firm yielding the largest score gain.
 

@@ -57,15 +57,16 @@ set `{{SC_CASCADE_REMOVED}}`; the fabricators that remain in the graph after
 that removal are `{{SC_CASCADE_RETAINED_FABS}}`.
 
 **The ZORIN attack.** ZORIN owns `zorin_fab` and `zorin_assembly`; by
-acquiring the independent fabricators `{{SC_SCENARIO_ACQUIRED}}` and
-eliminating the rest of the market, his fabrication share rises to
-${{SC_ZORIN_FAB_SHARE}}$ and market-wide HHI jumps to ${{SC_HHI_AFTER}}$.
-Formally, `monopoly_share` computes ZORIN's surviving capacity share per
-stage once every non-acquired independent is removed, and
-`post_elimination_hhi` merges ZORIN's holdings into one entity before
-recomputing concentration. This acquisition set is a *scenario* input
-(`manuscript/config.yaml`), not the optimizer's output; Section
-[@sec:results] reports how far apart the two are.
+acquiring the independent fabricators `{{SC_SCENARIO_ACQUIRED}}`, his
+fabrication share rises to ${{SC_ZORIN_FAB_SHARE}}$ and market-wide HHI
+jumps to ${{SC_HHI_AFTER}}$. Formally, `monopoly_share` computes ZORIN's
+combined owned-and-acquired capacity over all capacity in each stage, and
+`post_elimination_hhi` merges ZORIN's holdings into one entity while leaving
+non-acquired competitors in the market. Both are therefore *post-acquisition*
+measures: the remaining independent fabricators still hold capacity in the
+denominator, so the result stops short of a 100% monopoly. This acquisition
+set is a *scenario* input (`manuscript/config.yaml`), not the optimizer's
+output; Section [@sec:results] reports how far apart the two are.
 
 ## Flood-the-mine water-ingress dynamics
 

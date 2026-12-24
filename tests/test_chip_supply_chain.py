@@ -211,3 +211,14 @@ def test_post_elimination_hhi_rises_with_acquisition() -> None:
     before = chip.post_elimination_hhi(chain)
     after = chip.post_elimination_hhi(chain, ["amd_fab", "nec_fab"])
     assert after > before
+
+
+def test_monopoly_metrics_are_post_acquisition_not_full_elimination() -> None:
+    """Non-acquired competitors stay in the denominator, so the result is not 1.0/10000."""
+    chain = chip.build_default_supply_chain()
+    share = chip.monopoly_share(chain, ["amd_fab", "nec_fab"])["fabrication"]
+    hhi_after = chip.post_elimination_hhi(chain, ["amd_fab", "nec_fab"])
+    assert share == pytest.approx(0.68)
+    assert hhi_after == pytest.approx(1528.9256198347107)
+    assert share < 1.0
+    assert hhi_after < 10000.0

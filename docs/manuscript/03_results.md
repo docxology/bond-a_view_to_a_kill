@@ -13,7 +13,7 @@ Table: Supply-chain concentration under the ZORIN attack.
 |---|---|
 | Firms / supply links | {{SC_NODES}} / {{SC_LINKS}} |
 | Market-wide HHI (pre-attack) | {{SC_HHI_BEFORE}} |
-| Market-wide HHI (post-elimination, {{SC_SCENARIO_ACQUIRED_COUNT}} fabs acquired: `{{SC_SCENARIO_ACQUIRED}}`) | {{SC_HHI_AFTER}} |
+| Market-wide HHI (post-acquisition, {{SC_SCENARIO_ACQUIRED_COUNT}} fabs acquired: `{{SC_SCENARIO_ACQUIRED}}`) | {{SC_HHI_AFTER}} |
 | ZORIN fabrication capacity share | {{SC_ZORIN_FAB_SHARE}} |
 | Top choke point (betweenness) | {{SC_TOP_CHOKE}} |
 | Starved fraction when the acquired fabs are dismantled (`{{SC_CASCADE_REMOVED}}`) | {{SC_CASCADE_STARVED}} |
@@ -26,8 +26,8 @@ market. The cascade model removes exactly the acquired-and-dismantled firms
 (`{{SC_CASCADE_RETAINED_FABS}}`) still carry wafer supply through to every
 assembly house, so nothing downstream is starved (starved fraction
 {{SC_CASCADE_STARVED}}, starved firms: {{SC_CASCADE_STARVED_FIRMS}}). That is
-the monopolist's intent: competitors are *removed*, but the market ZORIN owns
-keeps flowing ([@fig:choke_points]).
+the monopolist's intent: the acquired firms are removed from the supply
+graph while the market ZORIN owns keeps flowing ([@fig:choke_points]).
 
 ## Flood-the-mine water ingress
 
@@ -36,8 +36,8 @@ keeps flowing ([@fig:choke_points]).
 At ${{CONFIG_FLOOD_INGRESS_RATE}}$ m$^3$/s into the `adit`, the Main Strike
 network ({{FLOOD_CHAMBERS}} chambers, {{FLOOD_TUNNELS}} tunnels,
 {{FLOOD_TOTAL_VOLUME}} m$^3$) floods ${{FLOOD_FRACTION}}$ of its chambers by
-${{CONFIG_FLOOD_HORIZON}}$ s; the lowest working (`vault`) is submerged at
-${{FLOOD_VAULT_TIME}}$ s ([@fig:flood_curve]). The critical single ingress
+${{CONFIG_FLOOD_HORIZON}}$ s; the lowest working (`vault`) flood time is
+{{FLOOD_VAULT_TIME}} ([@fig:flood_curve]). The critical single ingress
 point is `{{FLOOD_CRITICAL_INGRESS}}`. The simulation conserves water mass to
 ${{FLOOD_WATER_BALANCE}}$ — machine precision.
 

@@ -57,9 +57,9 @@ def render_choke_points(out_path: str | Path) -> Path:
     return Path(out_path)
 
 
-def render_flood(out_path: str | Path) -> Path:
-    """Flooded-fraction over time for the default Main Strike scenario."""
-    params = metrics.FLOOD_PARAMS
+def render_flood(out_path: str | Path, scenario: metrics.MissionScenario = metrics.DEFAULT_SCENARIO) -> Path:
+    """Flooded-fraction over time for the Main Strike scenario."""
+    params = scenario.flood_params
     sim = flood.simulate_flood(flood.build_default_mine(), ("adit",), params)
     fractions = [flood.flooded_fraction(sim, t) for t in sim.times]
 
@@ -75,9 +75,9 @@ def render_flood(out_path: str | Path) -> Path:
     return Path(out_path)
 
 
-def render_cover(out_path: str | Path) -> Path:
+def render_cover(out_path: str | Path, scenario: metrics.MissionScenario = metrics.DEFAULT_SCENARIO) -> Path:
     """Form ratings and win-probability bars for the race card."""
-    ratings = race.form_ratings(race.FORM_TABLE)
+    ratings = race.form_ratings(race.FORM_TABLE, halflife=scenario.race_halflife)
     names = [name for name, _ in sorted(ratings.items(), key=lambda kv: -kv[1].rating)]
     values = [ratings[n].rating for n in names]
 
@@ -102,7 +102,7 @@ def render_acquisition_curve(out_path: str | Path) -> Path:
     ax.plot(budgets, hhis, marker="o", color="#7c2d12")
     ax.set_title("Optimal monopoly HHI by acquisition budget")
     ax.set_xlabel("Acquisition budget (independent fabricators)")
-    ax.set_ylabel("HHI (post-elimination)")
+    ax.set_ylabel("HHI (post-acquisition)")
     ax.set_xticks(budgets)
     ax.grid(alpha=0.3)
     fig.tight_layout()
@@ -110,10 +110,10 @@ def render_acquisition_curve(out_path: str | Path) -> Path:
     return Path(out_path)
 
 
-def render_valley_impact(out_path: str | Path) -> Path:
+def render_valley_impact(out_path: str | Path, scenario: metrics.MissionScenario = metrics.DEFAULT_SCENARIO) -> Path:
     """Valley fabricating-capacity loss over time from the flood's urban reach."""
     mine = flood.build_default_mine()
-    sim = flood.simulate_flood(mine, ("adit",), metrics.FLOOD_PARAMS)
+    sim = flood.simulate_flood(mine, ("adit",), scenario.flood_params)
     fabs = valley.build_default_valley()
     losses = [valley.valley_capacity_loss(mine, sim, fabs, t) for t in sim.times]
 
@@ -129,16 +129,18 @@ def render_valley_impact(out_path: str | Path) -> Path:
     return Path(out_path)
 
 
-def render_mission_figures(output_dir: str | Path) -> list[Path]:
+def render_mission_figures(
+    output_dir: str | Path, scenario: metrics.MissionScenario = metrics.DEFAULT_SCENARIO
+) -> list[Path]:
     """Render all five concept figures into ``output_dir``; returns paths."""
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     paths = [
         render_choke_points(out / "choke_points.png"),
-        render_flood(out / "flood_curve.png"),
-        render_cover(out / "race_cover.png"),
+        render_flood(out / "flood_curve.png", scenario),
+        render_cover(out / "race_cover.png", scenario),
         render_acquisition_curve(out / "acquisition_curve.png"),
-        render_valley_impact(out / "valley_impact.png"),
+        render_valley_impact(out / "valley_impact.png", scenario),
     ]
     plt.close("all")
     return paths

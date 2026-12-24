@@ -70,12 +70,8 @@ def test_counts_document_matches_a_fresh_render() -> None:
 def test_counts_document_inventories_are_live() -> None:
     rows = _rows()
     modules = msv.package_module_names()
-    assert rows["Modules at 100% coverage"].startswith(f"all {len(modules)}: "), rows[
-        "Modules at 100% coverage"
-    ]
-    assert rows["Mission gadgets"] == ", ".join(
-        f"`{gadget}`" for gadget in _live_gadgets()
-    )
+    assert rows["Modules at 100% coverage"].startswith(f"all {len(modules)}: "), rows["Modules at 100% coverage"]
+    assert rows["Mission gadgets"] == ", ".join(f"`{gadget}`" for gadget in _live_gadgets())
 
 
 def test_recorded_test_count_is_the_collected_count() -> None:
@@ -98,9 +94,7 @@ def test_recorded_test_count_is_the_collected_count() -> None:
 def test_unknown_counts_row_is_rejected() -> None:
     """The renderer's guard fires rather than silently dropping a mistyped row."""
     try:
-        msv.render_counts_markdown(
-            modules=msv.package_module_names(), gadgets=_live_gadgets(), not_a_row="x"
-        )
+        msv.render_counts_markdown(modules=msv.package_module_names(), gadgets=_live_gadgets(), not_a_row="x")
     except ValueError as exc:
         assert "not_a_row" in str(exc)
     else:  # pragma: no cover - the guard must fire, this branch is the failure
@@ -109,7 +103,5 @@ def test_unknown_counts_row_is_rejected() -> None:
 
 def test_unmeasured_test_count_states_the_gate_instead_of_a_number() -> None:
     """Omitting the measurement is a documented call, so the arm is exercised."""
-    text = msv.render_counts_markdown(
-        modules=msv.package_module_names(), gadgets=_live_gadgets()
-    )
+    text = msv.render_counts_markdown(modules=msv.package_module_names(), gadgets=_live_gadgets())
     assert "| Passing tests | not recorded — see the enforced gate below |" in text

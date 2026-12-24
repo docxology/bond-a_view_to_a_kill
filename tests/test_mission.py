@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import pytest
 from bond_api.protocol import (
+    MissionPlan,
     MissionProvider as ProtocolMissionProvider,
     ReconRequest,
+    Step,
     run_mission,
 )
 
@@ -151,3 +154,66 @@ def test_flood_water_balance_is_machine_precise_in_mission() -> None:
     provider = MissionProvider()
     outcome = provider.execute(provider.plan(provider.brief()))
     assert outcome.results["flood"]["water_balance_error"] < 1e-9
+
+
+def _plan_with_params(provider: MissionProvider, step_name: str, **params: object) -> MissionPlan:
+    steps = []
+    for step in provider.plan(provider.brief()).steps:
+        if step.name == step_name:
+            step = replace(step, params={**step.params, **params})
+        steps.append(step)
+    return MissionPlan(steps=tuple(steps))
+
+
+def test_execute_consumes_plan_acquisition_budget() -> None:
+    provider = MissionProvider()
+    default = provider.execute(provider.plan(provider.brief()))
+    alternate = provider.execute(_plan_with_params(provider, "acquisition", budget=1))
+    assert alternate.results["acquisition"]["budget"] == 1
+    assert alternate.results["acquisition"]["optimal_hhi"] != default.results["acquisition"]["optimal_hhi"]
+    assert alternate.provenance.input_hash != default.provenance.input_hash
+
+
+def test_execute_consumes_plan_acquire_and_boost() -> None:
+    provider = MissionProvider()
+    default = provider.execute(provider.plan(provider.brief()))
+    acquired = provider.execute(_plan_with_params(provider, "supply_chain", acquire=["intel_fab"]))
+    assert acquired.results["chip"]["scenario_acquired"] == ["intel_fab"]
+    assert acquired.results["chip"]["hhi_after"] != default.results["chip"]["hhi_after"]
+
+    boosted = provider.execute(_plan_with_params(provider, "race_cover", boost=0.9))
+    assert boosted.results["race"]["pegasus_win_delta"] != default.results["race"]["pegasus_win_delta"]
+
+
+def test_execute_provenance_is_stable_for_a_fixed_plan() -> None:
+    provider = MissionProvider()
+    plan = provider.plan(provider.brief())
+    first = provider.execute(plan)
+    second = provider.execute(plan)
+    assert first.provenance.input_hash == second.provenance.input_hash
+    assert json.dumps(first.results, sort_keys=True) == json.dumps(second.results, sort_keys=True)
+
+
+def test_execute_accepts_a_partial_plan() -> None:
+    provider = MissionProvider()
+    steps = tuple(
+        Step(name=name, action="noop", params={})
+        for name in ("supply_chain", "acquisition", "mine_flood", "valley", "race_cover", "market")
+    )
+    outcome = provider.execute(MissionPlan(steps=steps))
+    assert outcome.success is True
+    assert outcome.results["acquisition"]["budget"] == 2
+
+
+def test_execute_rejects_unsupported_ingress() -> None:
+    provider = MissionProvider()
+    plan = _plan_with_params(provider, "mine_flood", ingress="shaft_a")
+    with pytest.raises(ValueError, match="ingress must be 'adit'"):
+        provider.execute(plan)
+
+
+def test_execute_rejects_scalar_acquisition_set() -> None:
+    provider = MissionProvider()
+    plan = _plan_with_params(provider, "supply_chain", acquire="intel_fab")
+    with pytest.raises(ValueError, match="must be a list"):
+        provider.execute(plan)

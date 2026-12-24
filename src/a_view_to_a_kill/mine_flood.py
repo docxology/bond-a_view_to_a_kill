@@ -275,13 +275,26 @@ def simulate_flood(
 
     tunnels = [_TunnelPair(index[t.a], index[t.b], t.cross_area, t.name) for t in network.tunnels]
 
-    n_steps = int(math.ceil(params.horizon / params.dt))
-    times = np.linspace(0.0, params.horizon, n_steps + 1)
-    state = np.zeros((len(names), n_steps + 1), dtype=float)
+    step_sizes: list[float] = []
+    elapsed = 0.0
+    while elapsed < params.horizon:
+        step_dt = min(params.dt, params.horizon - elapsed)
+        if step_dt <= 0.0:  # pragma: no cover - guarded by the loop condition
+            break
+        step_sizes.append(step_dt)
+        elapsed += step_dt
+
+    times = np.empty(len(step_sizes) + 1, dtype=float)
+    times[0] = 0.0
+    for step_index, step_dt in enumerate(step_sizes, start=1):
+        times[step_index] = times[step_index - 1] + step_dt
+    times[-1] = params.horizon
+
+    state = np.zeros((len(names), len(step_sizes) + 1), dtype=float)
     current = np.zeros(len(names), dtype=float)
     state[:, 0] = current
 
-    for step in range(n_steps):
+    for step, step_dt in enumerate(step_sizes):
         levels = elevations + current / areas
         # Tentative weir flows, source -> sink by head difference.
         flows: dict[int, float] = {}  # tunnel index -> tentative q (m^3/s)
@@ -302,16 +315,16 @@ def simulate_flood(
             desired_out[source] = desired_out.get(source, 0.0) + q
         scale: dict[int, float] = {}
         for source, total_out in desired_out.items():
-            scale[source] = min(1.0, current[source] / (params.dt * total_out))
+            scale[source] = min(1.0, current[source] / (step_dt * total_out))
         for tunnel_index, tunnel in enumerate(tunnels):
             if tunnel_index not in flows:
                 continue
             source = tone[tunnel_index]
             sink = tunnel.j if source == tunnel.i else tunnel.i
             q_eff = flows[tunnel_index] * scale.get(source, 1.0)
-            current[source] -= q_eff * params.dt
-            current[sink] += q_eff * params.dt
-        current = current + ingress_vector * params.dt
+            current[source] -= q_eff * step_dt
+            current[sink] += q_eff * step_dt
+        current = current + ingress_vector * step_dt
         current = np.maximum(current, 0.0)
         state[:, step + 1] = current
 
@@ -347,8 +360,8 @@ def flooded_fraction(result: FloodResult, t: float) -> float:
         raise ValueError("t must be a number")
     if t < 0.0:
         raise ValueError("t must be non-negative")
-    step = min(int(math.floor(t / result.params.dt)), len(result.times) - 1)
-    step = max(step, 0)
+    step = int(np.searchsorted(result.times, t, side="right")) - 1
+    step = max(0, min(step, len(result.times) - 1))
     vol = result.volumes[:, step]
     full = result.full_volumes
     if full.size == 0:
@@ -364,7 +377,7 @@ def water_balance_error(result: FloodResult) -> float:
     is closed (no outflows), so the error is
     ``|sum(volumes[-1]) - Q*t_end| / (Q*t_end)``.
     """
-    total_in = result.params.ingress_rate * result.params.horizon
+    total_in = result.params.ingress_rate * float(result.times[-1])
     if total_in <= 0.0:
         return 0.0  # pragma: no cover - FloodParams requires positive ingress_rate and horizon
     held = float(np.sum(result.volumes[:, -1]))
