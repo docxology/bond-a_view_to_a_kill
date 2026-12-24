@@ -63,6 +63,11 @@ DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
+#: Canonical image-link prefix in ``docs/manuscript/`` and the prefix that
+#: resolves from the rendered ``output/manuscript/`` tree.
+_SOURCE_FIGURE_PREFIX = "../../output/figures/"
+_RENDERED_FIGURE_PREFIX = "../figures/"
+
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
     """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
@@ -316,6 +321,7 @@ def resolve_manuscript_tree(
         text = source.read_text(encoding="utf-8")
         for token, value in variables.items():
             text = text.replace("{{" + token + "}}", value)
+        text = text.replace(f"({_SOURCE_FIGURE_PREFIX}", f"({_RENDERED_FIGURE_PREFIX}")
         unresolved = sorted(set(_TOKEN_RE.findall(text)))
         if unresolved and strict:
             raise ValueError(f"unresolved manuscript tokens in {source.name}: {unresolved}")

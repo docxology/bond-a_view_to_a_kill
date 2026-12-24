@@ -95,4 +95,4 @@ git status --short                                         # clean after a path-
   uses a bracket-split pattern so this doc cannot trip its own gate).
 
 See also [`README.md`](README.md), [`TODO.md`](TODO.md),
-[`docs/`](docs/README.md), and [`manuscript/AGENTS.md`](manuscript/AGENTS.md).
+[`docs/`](docs/README.md), and [`docs/manuscript/AGENTS.md`](docs/manuscript/AGENTS.md).

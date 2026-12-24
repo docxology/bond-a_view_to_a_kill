@@ -28,6 +28,7 @@ Nothing here does I/O, draws randomness, or reads the wall clock: two calls to
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -97,10 +98,12 @@ class MissionScenario:
     def __post_init__(self) -> None:
         for label in ("flood_ingress_rate", "flood_horizon", "race_halflife", "cover_sigma"):
             value = getattr(self, label)
-            if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
-                raise ValueError(f"MissionScenario.{label} must be a positive number")
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"MissionScenario.{label} must be a positive finite number")
         if not isinstance(self.cover_boost, (int, float)) or isinstance(self.cover_boost, bool):
             raise ValueError("MissionScenario.cover_boost must be a number")
+        if not math.isfinite(self.cover_boost):
+            raise ValueError("MissionScenario.cover_boost must be finite")
         if self.cover_boost < 0:
             raise ValueError("MissionScenario.cover_boost must be non-negative")
         if not isinstance(self.acquisition_budget, int) or isinstance(self.acquisition_budget, bool):
@@ -109,10 +112,14 @@ class MissionScenario:
             raise ValueError("MissionScenario.acquisition_budget must be non-negative")
         if not isinstance(self.cover_bankroll, (int, float)) or isinstance(self.cover_bankroll, bool):
             raise ValueError("MissionScenario.cover_bankroll must be a number")
+        if not math.isfinite(self.cover_bankroll):
+            raise ValueError("MissionScenario.cover_bankroll must be finite")
         if self.cover_bankroll <= 0:
             raise ValueError("MissionScenario.cover_bankroll must be positive")
         if not isinstance(self.market_overround, (int, float)) or isinstance(self.market_overround, bool):
             raise ValueError("MissionScenario.market_overround must be a number")
+        if not math.isfinite(self.market_overround):
+            raise ValueError("MissionScenario.market_overround must be finite")
         if self.market_overround <= 1.0:
             raise ValueError("MissionScenario.market_overround must be strictly greater than 1.0")
         if not isinstance(self.acquired_firms, tuple) or not self.acquired_firms:
@@ -146,12 +153,22 @@ SCENARIO_CONFIG_KEYS = (
 )
 
 
+def _config_finite_number(experiment: Mapping[str, Any], key: str) -> float:
+    value = experiment[key]
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"experiment.{key} must be a finite number")
+    if not math.isfinite(value):
+        raise ValueError(f"experiment.{key} must be a finite number")
+    return float(value)
+
+
 def scenario_from_config(experiment: Mapping[str, Any]) -> MissionScenario:
     """Build a :class:`MissionScenario` from a config ``experiment:`` mapping.
 
     Raises ``ValueError`` if any key in :data:`SCENARIO_CONFIG_KEYS` is absent,
     so a renamed or dropped knob fails loudly instead of quietly reverting to
-    a module default.
+    a module default. Numeric values are validated before coercion so ``NaN``,
+    infinity, booleans, and fractional budgets cannot slip through.
     """
     missing = [key for key in SCENARIO_CONFIG_KEYS if key not in experiment]
     if missing:
@@ -159,15 +176,18 @@ def scenario_from_config(experiment: Mapping[str, Any]) -> MissionScenario:
     acquired = experiment["scenario_acquired_firms"]
     if isinstance(acquired, str) or not isinstance(acquired, (list, tuple)):
         raise ValueError("experiment.scenario_acquired_firms must be a list of firm names")
+    budget = experiment["acquisition_budget"]
+    if isinstance(budget, bool) or not isinstance(budget, int):
+        raise ValueError("experiment.acquisition_budget must be an integer")
     return MissionScenario(
-        flood_ingress_rate=float(experiment["flood_ingress_rate"]),
-        flood_horizon=float(experiment["flood_horizon"]),
-        race_halflife=float(experiment["race_halflife"]),
-        cover_boost=float(experiment["cover_boost"]),
-        cover_sigma=float(experiment["cover_sigma"]),
-        acquisition_budget=int(experiment["acquisition_budget"]),
-        cover_bankroll=float(experiment["cover_bankroll"]),
-        market_overround=float(experiment["market_overround"]),
+        flood_ingress_rate=_config_finite_number(experiment, "flood_ingress_rate"),
+        flood_horizon=_config_finite_number(experiment, "flood_horizon"),
+        race_halflife=_config_finite_number(experiment, "race_halflife"),
+        cover_boost=_config_finite_number(experiment, "cover_boost"),
+        cover_sigma=_config_finite_number(experiment, "cover_sigma"),
+        acquisition_budget=budget,
+        cover_bankroll=_config_finite_number(experiment, "cover_bankroll"),
+        market_overround=_config_finite_number(experiment, "market_overround"),
         acquired_firms=tuple(str(name) for name in acquired),
     )
 

@@ -60,6 +60,41 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _validate_package(package: str) -> None:
+    """Reject anything that is not a single safe component of ``vendor/``."""
+    if (
+        not package.strip()
+        or package in {".", ".."}
+        or "/" in package
+        or "\\" in package
+        or Path(package).is_absolute()
+        or len(Path(package).parts) != 1
+        or Path(package).name != package
+    ):
+        raise SystemExit(f"package must be a single safe directory name, not {package!r}")
+
+
+def _contained_path(root: Path, relative: str, label: str) -> Path:
+    """Resolve ``relative`` beneath ``root``, refusing absolute or traversing paths."""
+    candidate = Path(relative)
+    if not relative or relative in {".", ".."} or candidate.is_absolute() or ".." in candidate.parts:
+        raise SystemExit(f"{label} must be a relative path inside {root}, not {relative!r}")
+    resolved_root = root.resolve()
+    resolved = (resolved_root / candidate).resolve()
+    if not resolved.is_relative_to(resolved_root):
+        raise SystemExit(f"{label} resolves outside {root}: {relative!r}")
+    return resolved
+
+
+def _vendor_directory(package: str) -> Path:
+    _validate_package(package)
+    root = VENDOR_ROOT.resolve()
+    directory = _contained_path(root, package, "package")
+    if directory.parent != root:
+        raise SystemExit(f"package must be a direct child of {VENDOR_ROOT}, not {package!r}")
+    return directory
+
+
 def aggregate(hashes: dict[str, str]) -> str:
     digest = hashlib.sha256()
     for name in sorted(hashes):
@@ -93,6 +128,10 @@ class Manifest:
         missing = [key for key in REQUIRED if key not in raw]
         if missing:
             raise SystemExit(f"{path}: missing key(s) {', '.join(missing)}")
+        package = str(raw["package"])
+        _validate_package(package)
+        module_path = str(raw["module_path"])
+        _contained_path(path.parent, module_path, "module_path")
         copied = raw["copied_paths"]
         hashes = raw["sha256"]
         if not isinstance(copied, list) or not all(isinstance(item, str) for item in copied):
@@ -101,24 +140,33 @@ class Manifest:
             isinstance(key, str) and isinstance(value, str) for key, value in hashes.items()
         ):
             raise SystemExit(f"{path}: sha256 must map paths to digests")
+        for name in copied:
+            _contained_path(path.parent, name, "copied_paths entry")
+        for name in hashes:
+            _contained_path(path.parent, name, "sha256 entry")
         return cls(
             path=path,
-            package=str(raw["package"]),
-            module_path=str(raw["module_path"]),
+            package=package,
+            module_path=module_path,
             source_repository=str(raw["source_repository"]),
             sha=str(raw["sha"]),
-            copied_paths=[str(item) for item in copied],
+            copied_paths=list(copied),
             sha256={str(key): str(value) for key, value in hashes.items()},
             aggregate_sha256=str(raw.get("aggregate_sha256", "")),
             checker_sha256=str(raw.get("checker_sha256", "")),
         )
 
     def module_tree(self) -> list[str]:
-        tree = self.directory / self.module_path
+        tree = _contained_path(self.directory, self.module_path, "module_path")
         if not tree.is_dir():
             raise SystemExit(f"{tree} does not exist; the copy is incomplete")
-        found = [path for path in tree.rglob("*") if path.is_file()]
-        return sorted(str(path.relative_to(self.directory)) for path in found)
+        found: list[str] = []
+        for path in tree.rglob("*"):
+            if path.is_file():
+                if not path.resolve().is_relative_to(self.directory.resolve()):
+                    raise SystemExit(f"{path} resolves outside {self.directory}")
+                found.append(str(path.relative_to(self.directory)))
+        return sorted(found)
 
     def note_text(self) -> str:
         metadata = [name for name in self.copied_paths if not name.startswith(f"{self.module_path}/")]
@@ -192,7 +240,7 @@ def check_one(manifest: Manifest) -> list[str]:
     """The findings for one vendored copy; an empty list means it matches its record."""
     findings: list[str] = []
     for name, digest in sorted(manifest.sha256.items()):
-        path = manifest.directory / name
+        path = _contained_path(manifest.directory, name, "sha256 entry")
         if not path.is_file():
             findings.append(f"{name}: recorded, missing on disk")
         elif sha256(path) != digest:
@@ -260,16 +308,22 @@ def refresh_from(
     repository: str | None,
     module_path: str | None,
 ) -> int:
-    manifest_path = VENDOR_ROOT / package / MANIFEST_NAME
+    directory = _vendor_directory(package)
+    manifest_path = directory / MANIFEST_NAME
+    source_root = source.resolve()
     if manifest_path.is_file():
         manifest = Manifest.load(manifest_path)
         manifest.package = package
+        _contained_path(source_root, manifest.module_path, "module_path")
+        _contained_path(directory, manifest.module_path, "module_path")
     else:
-        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        selected_module_path = default_module_path(package) if module_path is None else module_path
+        _contained_path(source_root, selected_module_path, "module_path")
+        _contained_path(directory, selected_module_path, "module_path")
         manifest = Manifest(
             path=manifest_path,
             package=package,
-            module_path=module_path or default_module_path(package),
+            module_path=selected_module_path,
             source_repository=repository or f"docxology/{package.replace('_', '-')}",
             sha="",
             copied_paths=[],
@@ -278,19 +332,21 @@ def refresh_from(
             checker_sha256="",
         )
         print(f"vendor/{package}: no record yet; creating one")
-    if not (source / manifest.module_path).is_dir():
+    if not (source_root / manifest.module_path).is_dir():
         raise SystemExit(f"{source}: does not look like a {manifest.package} checkout")
-    manifest.sha = source_sha(source, given)
-    wanted = [name for name in METADATA_FILES if (source / name).is_file()]
-    tree = source / manifest.module_path
-    wanted += sorted(str(path.relative_to(source)) for path in tree.rglob("*") if path.is_file())
+    manifest.sha = source_sha(source_root, given)
+    directory.mkdir(parents=True, exist_ok=True)
+    wanted = [name for name in METADATA_FILES if (source_root / name).is_file()]
+    tree = _contained_path(source_root, manifest.module_path, "module_path")
+    wanted += sorted(str(path.relative_to(source_root)) for path in tree.rglob("*") if path.is_file())
     for name in wanted:
-        destination = manifest.directory / name
+        source_path = _contained_path(source_root, name, "copied path")
+        destination = _contained_path(directory, name, "copied path")
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source / name, destination)
+        shutil.copy2(source_path, destination)
     for name in manifest.module_tree():
         if name not in wanted:
-            (manifest.directory / name).unlink()
+            _contained_path(directory, name, "module tree entry").unlink()
     record(manifest)
     print(f"vendor/{package}: refreshed from {source} at {manifest.sha} ({len(wanted)} files)")
     return 0

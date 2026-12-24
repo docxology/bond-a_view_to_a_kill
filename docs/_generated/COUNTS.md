@@ -18,7 +18,7 @@ config-sourced `MANUSCRIPT_DATE`.
 
 | Metric | Value (measured) |
 |---|---|
-| Passing tests | 333 |
+| Passing tests | 368 |
 | Skipped / failed | 0 / 0 |
 | Line + branch coverage on `src/` | 100.00% |
 | Modules at 100% coverage | all 10: `acquisition`, `chip_supply_chain`, `figures/plots`, `manuscript_variables`, `metrics`, `mine_flood`, `mission`, `race_analytics`, `race_market`, `valley_impact` |
