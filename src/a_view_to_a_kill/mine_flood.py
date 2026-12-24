@@ -131,6 +131,8 @@ class FloodParams:
         ):
             if not isinstance(value, (int, float)) or isinstance(value, bool):
                 raise ValueError(f"FloodParams.{label} must be a number")
+            if not math.isfinite(value):
+                raise ValueError(f"FloodParams.{label} must be finite")
         if self.ingress_rate <= 0:
             raise ValueError("FloodParams.ingress_rate must be positive")
         if self.horizon <= 0:

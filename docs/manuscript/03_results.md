@@ -5,7 +5,7 @@ All figures and numeric results below are generated from the pure core by
 
 ## Supply-chain monopoly
 
-![Choke-point betweenness by firm](../output/figures/choke_points.png){#fig:choke_points}
+![Choke-point betweenness by firm](../../output/figures/choke_points.png){#fig:choke_points}
 
 Table: Supply-chain concentration under the ZORIN attack.
 
@@ -31,7 +31,7 @@ graph while the market ZORIN owns keeps flowing ([@fig:choke_points]).
 
 ## Flood-the-mine water ingress
 
-![Flooded fraction of Main Strike over time](../output/figures/flood_curve.png){#fig:flood_curve}
+![Flooded fraction of Main Strike over time](../../output/figures/flood_curve.png){#fig:flood_curve}
 
 At ${{CONFIG_FLOOD_INGRESS_RATE}}$ m$^3$/s into the `adit`, the Main Strike
 network ({{FLOOD_CHAMBERS}} chambers, {{FLOOD_TUNNELS}} tunnels,
@@ -43,7 +43,7 @@ ${{FLOOD_WATER_BALANCE}}$ — machine precision.
 
 ## Race-form cover analytics
 
-![Race-card form ratings by horse](../output/figures/race_cover.png){#fig:race_cover}
+![Race-card form ratings by horse](../../output/figures/race_cover.png){#fig:race_cover}
 
 Over ${{RACE_RECORDS}}$ records (${{RACE_HORSES}}$ horses, ${{CONFIG_RACE_HALFLIFE}}$
 halflife), the strongest form is `{{RACE_TOP_HORSE}}`
@@ -57,7 +57,7 @@ scheme is caught (see the methodology analysis in Section [@sec:methods]).
 
 ## Monopoly acquisition
 
-![Optimal monopoly HHI by acquisition budget](../output/figures/acquisition_curve.png){#fig:acquisition_curve}
+![Optimal monopoly HHI by acquisition budget](../../output/figures/acquisition_curve.png){#fig:acquisition_curve}
 
 Table: Acquisition optimizer on the default market (budget {{ACQ_BUDGET}}).
 
@@ -104,7 +104,7 @@ would have permitted — and the bound says the scheme leaves
 
 ## Valley impact
 
-![Silicon-valley fabricating capacity lost to the flood](../output/figures/valley_impact.png){#fig:valley_impact}
+![Silicon-valley fabricating capacity lost to the flood](../../output/figures/valley_impact.png){#fig:valley_impact}
 
 Table: Urban blast-reach of the flood at the decision horizon.
 

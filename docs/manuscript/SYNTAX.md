@@ -20,15 +20,18 @@ cross-reference test verifies it.
 
 ## Figures
 
-Referenced with Pandoc-crossref syntax:
+Referenced with Pandoc-crossref syntax. Source sections use the canonical path
+relative to `docs/manuscript/`, and `resolve_manuscript_tree` rewrites it to
+the rendered path relative to `output/manuscript/`:
 
 ```markdown
-![caption](../output/figures/choke_points.png){#fig:choke_points}
+![caption](../../output/figures/choke_points.png){#fig:choke_points}
 ```
 
-then cited in prose as `[@fig:choke_points]` or `@fig:choke_points`.
-Generators live in `src/a_view_to_a_kill/figures/plots.py` and render to
-`output/figures/`.
+The resolved file contains `../figures/choke_points.png`; both resolve to the
+same generated figure. Cite the figure in prose as `[@fig:choke_points]` or
+`@fig:choke_points`. Generators live in
+`src/a_view_to_a_kill/figures/plots.py` and render to `output/figures/`.
 
 | Label | PNG | Concept |
 |---|---|---|

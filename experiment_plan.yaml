@@ -10,7 +10,7 @@ conditions:
   supply_chain:
     graph: "default 12-firm / 18-link reconstruction"
     acquired_firms: ["amd_fab", "nec_fab"]
-    primary_metric: "market-wide HHI (pre => post-elimination)"
+    primary_metric: "market-wide HHI (pre => post-acquisition)"
     ablation: "acquire 0, 1, 2 fabricators; observe HHI and ZORIN fab share"
   mine_flood:
     network: "Main Strike, 8 chambers / 10 tunnels, 9100 m^3"
@@ -29,7 +29,7 @@ conditions:
   acquisition:
     budget: 2
     acquireable: ["amd_fab", "intel_fab", "nec_fab"]
-    primary_metric: "optimal post-elimination HHI vs baseline; greedy regret"
+    primary_metric: "optimal post-acquisition HHI vs baseline; greedy regret"
     ablation: "budget sweep 0..3; exhaustive vs greedy"
   valley:
     fabs: 5

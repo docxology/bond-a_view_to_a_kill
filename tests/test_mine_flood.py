@@ -86,6 +86,22 @@ def test_flood_params_rejects_nonpositive(field: str, value: float) -> None:
         flood.FloodParams(**kwargs)  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("ingress_rate", float("nan")),
+        ("horizon", float("inf")),
+        ("dt", float("nan")),
+        ("discharge", float("inf")),
+    ],
+)
+def test_flood_params_rejects_non_finite(field: str, value: float) -> None:
+    kwargs = {"ingress_rate": 1.0, "horizon": 10.0, "dt": 1.0, "discharge": 0.6}
+    kwargs[field] = value
+    with pytest.raises(ValueError, match=f"{field} must be finite"):
+        flood.FloodParams(**kwargs)  # type: ignore[arg-type]
+
+
 # ---------------------------------------------------------------- ingress
 def test_ingress_flow_splits_evenly() -> None:
     mine = flood.build_default_mine()

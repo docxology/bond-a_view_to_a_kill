@@ -12,6 +12,7 @@ from a_view_to_a_kill import manuscript_variables as msv
 from a_view_to_a_kill import metrics
 from a_view_to_a_kill import mission
 from a_view_to_a_kill import race_analytics as race
+from a_view_to_a_kill.figures import render_mission_figures
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 MANUSCRIPT = PACKAGE_ROOT / "docs" / "manuscript"
@@ -183,6 +184,58 @@ def test_resolve_manuscript_tree_substitutes_and_writes(tmp_path: Path) -> None:
     assert sample.exists()
     text = sample.read_text(encoding="utf-8")
     assert "{{" not in text  # fully resolved
+
+
+def test_resolved_manuscript_image_links_resolve(tmp_path: Path) -> None:
+    """Every rendered figure reference must point at an existing PNG."""
+    output_root = tmp_path / "output"
+    render_mission_figures(output_root / "figures", msv.scenario_from_config_file())
+    resolved_dir, _ = msv.resolve_manuscript_tree(msv.generate_variables(), output_dir=output_root / "manuscript")
+
+    image_re = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+    targets = [
+        target
+        for source in sorted(resolved_dir.glob("*.md"))
+        for target in image_re.findall(source.read_text(encoding="utf-8"))
+    ]
+    assert len(targets) == 5
+    for target in targets:
+        assert target.startswith("../figures/"), target
+        assert (resolved_dir / target).resolve().is_file(), target
+
+
+def test_manuscript_source_image_links_are_canonical() -> None:
+    """Source sections use the canonical docs-relative figure path."""
+    image_re = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+    targets = [
+        target
+        for source in sorted(MANUSCRIPT.glob("[0-9][0-9]_*.md"))
+        for target in image_re.findall(source.read_text(encoding="utf-8"))
+    ]
+    assert len(targets) == 5
+    assert all(target.startswith("../../output/figures/") for target in targets)
+    syntax = (MANUSCRIPT / "SYNTAX.md").read_text(encoding="utf-8")
+    assert "../../output/figures/choke_points.png" in syntax
+    assert "../figures/choke_points.png" in syntax
+
+
+def test_documentation_relative_links_resolve() -> None:
+    """Navigation links in maintained docs must target tracked files."""
+    link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+    files = [PACKAGE_ROOT / "AGENTS.md", PACKAGE_ROOT / "README.md"]
+    files += sorted((PACKAGE_ROOT / "docs").rglob("*.md"))
+    missing: list[str] = []
+    for source in files:
+        for raw_target in link_re.findall(source.read_text(encoding="utf-8")):
+            target = raw_target.strip().split()[0].strip("<>")
+            if not target or target.startswith(("#", "http://", "https://", "mailto:")):
+                continue
+            path_part = target.split("#", 1)[0]
+            if not path_part or "output/" in path_part:
+                continue
+            if not (source.parent / path_part).resolve().exists():
+                missing.append(f"{source.relative_to(PACKAGE_ROOT)} -> {path_part}")
+    assert not missing, f"broken documentation links: {missing}"
 
 
 def test_resolve_manuscript_tree_strict_rejects_leftover_token(tmp_path: Path) -> None:

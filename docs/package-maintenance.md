@@ -11,6 +11,23 @@ Python compatibility `>=3.11`. This checkout selects Python 3.14 in [`.python-ve
   [provenance record](../vendor/bond-api/PROVENANCE.json) identifies the
   source revision and records content digests.
 
+## Continuous integration
+
+The [`Verify` workflow](../.github/workflows/verify.yml) runs tests and the
+coverage gate, lint/format/type checks, vendored provenance verification,
+strict manuscript generation, and architecture hygiene checks on pushes to
+`main` and on pull requests.
+
+Two repository settings are prerequisites and live outside the tracked tree:
+
+- GitHub Actions must be enabled at the repository level; otherwise the
+  workflow file is operationally inert.
+- Branch protection for `main` must require the `verify` status check before
+  merge.
+
+Review both settings when the verification job does not appear on a pull
+request.
+
 ## Citation and release records
 
 [Citation metadata](../CITATION.cff), [CodeMeta](../codemeta.json), and
