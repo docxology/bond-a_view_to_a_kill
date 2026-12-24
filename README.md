@@ -51,7 +51,7 @@ problem, once as the *decision* that structure forces.
 
 | Module | What it computes |
 |---|---|
-| `chip_supply_chain.py` | Directed capacity graph of the mid-1980s semiconductor market: market shares, Herfindahl-Hirschman index, Brandes betweenness choke points, single-source dependence, cascade starvation, and the ZORIN attack (monopoly share + post-elimination HHI). |
+| `chip_supply_chain.py` | Directed capacity graph of the mid-1980s semiconductor market: market shares, Herfindahl-Hirschman index, Brandes betweenness choke points, single-source dependence, cascade starvation, and the ZORIN attack (monopoly share + post-acquisition HHI). |
 | `acquisition.py` | Budgeted monopoly selection over the independent fabricators: exhaustive optimum with lexicographic tie-breaking, deterministic greedy baseline, and the regret between them. |
 | `mine_flood.py` | Mass-conserving head-driven Euler simulation of water ingress through a chamber/tunnel network: flood fraction, per-chamber flood times, critical ingress point, water-balance audit. |
 | `valley_impact.py` | Couples the flood to the surface: water table under each fabrication plant, earliest inoperable time, fraction of valley fabricating capacity lost, victim/survivor split. |

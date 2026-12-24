@@ -37,6 +37,19 @@ def test_load_manuscript_config_non_mapping_raises(tmp_path: Path) -> None:
         msv.load_manuscript_config(bogus)
 
 
+def test_scenario_from_config_file_matches_default_scenario() -> None:
+    assert msv.scenario_from_config_file() == metrics.DEFAULT_SCENARIO
+
+
+def test_scenario_from_config_file_rejects_non_mapping_experiment(tmp_path: Path) -> None:
+    config = yaml.safe_load((MANUSCRIPT / "config.yaml").read_text(encoding="utf-8"))
+    config["experiment"] = "not-a-mapping"
+    bogus = tmp_path / "config.yaml"
+    bogus.write_text(yaml.safe_dump(config), encoding="utf-8")
+    with pytest.raises(ValueError, match="experiment"):
+        msv.scenario_from_config_file(bogus)
+
+
 def test_generate_variables_returns_expected_tokens() -> None:
     variables = msv.generate_variables(require_outputs=True)
     for key in (
@@ -287,3 +300,19 @@ def test_zorin_fab_is_a_computed_survivor_under_the_shipped_scenario() -> None:
 
     variables = msv.generate_variables()
     assert "zorin_fab" in variables["VALLEY_SURVIVORS"]
+
+
+def test_vault_flood_time_is_never_literal_none(tmp_path: Path) -> None:
+    """A short horizon must render a phrase, not 'submerged at None s'."""
+    config = yaml.safe_load((MANUSCRIPT / "config.yaml").read_text(encoding="utf-8"))
+    config["experiment"]["flood_horizon"] = 100.0
+    short_config = tmp_path / "config.yaml"
+    short_config.write_text(yaml.safe_dump(config), encoding="utf-8")
+
+    variables = msv.generate_variables(config_path=short_config)
+    assert variables["FLOOD_VAULT_TIME"] == "not reached within the horizon"
+
+    out_dir, _ = msv.resolve_manuscript_tree(variables, output_dir=tmp_path / "resolved")
+    text = (out_dir / "03_results.md").read_text(encoding="utf-8")
+    assert "None" not in text
+    assert "not reached within the horizon" in text

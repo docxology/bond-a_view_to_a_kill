@@ -47,7 +47,9 @@ Herfindahl-Hirschman index (`hhi`), Brandes betweenness centrality and
 `top_choke_points`, single-source dependence, `cascade_starved` (which
 downstream firms lose all supply-path reachability when a set of firms is
 removed), and the ZORIN attack pair `monopoly_share` /
-`post_elimination_hhi`.
+`post_elimination_hhi` (post-acquisition capacity share and concentration:
+acquired capacity is merged into ZORIN's, while non-acquired competitors stay
+in the denominator).
 
 ### `acquisition.py` — which firms to buy
 
@@ -158,7 +160,7 @@ across the fleet. Deepen the package *inside* them; never re-shape them.
 | `brief` | `() -> MissionBrief` | Declares the film and codename ZORIN, the mission objectives, three `Asset`s (supply-chain dataset, mine network, race card), and the `Constraint`s (determinism, no-mocks, scope). |
 | `recon` | `(ReconRequest) -> ReconReport` | Returns `Finding`s echoing the request goal plus the shape of each fixed dataset and the determinism constraint. |
 | `plan` | `(MissionBrief) -> MissionPlan` | Emits seven `Step`s — `supply_chain`, `acquisition`, `mine_flood`, `valley`, `race_cover`, `market`, `verify` — each carrying its parameters. |
-| `execute` | `(MissionPlan) -> MissionOutcome` | Calls `metrics.run_mission_metrics()`, records the completed step names, and attaches `Provenance(package_version, seed=1985, input_hash, wall_time_s=0.0)`. |
+| `execute` | `(MissionPlan) -> MissionOutcome` | Derives a `MissionScenario` from the plan's step parameters, calls `metrics.run_mission_metrics(scenario)`, records the completed step names, and attaches `Provenance(package_version, seed=1985, input_hash, wall_time_s=0.0)`. |
 | `debrief` | `(MissionOutcome) -> Debrief` | Wraps the outcome with the mission's standing lessons. |
 
 `_input_hash(plan)` is a SHA-256 over the canonical JSON of the plan's steps
