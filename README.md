@@ -60,7 +60,7 @@ problem, once as the *decision* that structure forces.
 | `metrics.py` | `MissionScenario` — the tunable knobs `docs/manuscript/config.yaml` owns (flood parameters, race halflife, cover boost/sigma, acquisition budget and set, bankroll, overround) — plus the six metric groups, each a function of a scenario. Seed 1985 and the Euler timestep stay module constants. Protocol-free. |
 | `mission.py` | The thin BOND-API adapter: the FROZEN `MissionProvider` plus the module-level `gadget_registry`. The **only** module importing `bond_api`. |
 | `manuscript_variables.py` | Computes every manuscript token from `docs/manuscript/config.yaml` + the live metric payload, and resolves the manuscript tree in strict mode. |
-| `figures/plots.py` | Five deterministic PNG figures: choke points, acquisition curve, flood curve, valley impact, race cover. |
+| `src/a_view_to_a_kill/figures/plots.py` | Five deterministic PNG figures: choke points, acquisition curve, flood curve, valley impact, race cover. |
 
 ## The MissionProvider surface
 
