@@ -381,7 +381,7 @@ uv run pytest tests/test_claim_ledger.py -v         # the ledger names generator
 uv run pytest tests/ --collect-only -q | tail -1    # test count alone
 ```
 
-If `uv` fails with `Failed to initialize cache at /Users/4d/.cache/uv`, the
+If `uv` fails with `Failed to initialize cache at $HOME/.cache/uv`, the
 call is sandboxed — re-run it with the sandbox disabled. If `pyproject.toml`
 changes, sync with `uv sync --all-extras`; a bare `uv sync` prunes pytest and
 `uv run pytest` then silently resolves a different interpreter.

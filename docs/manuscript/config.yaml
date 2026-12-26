@@ -71,3 +71,13 @@ testing:
   max_test_failures: 0
   max_infra_test_failures: 0
   max_project_test_failures: 0
+
+# Resolved manuscript copies listed for the public-repository standard.
+# Tokenized sources remain the numbered files in this directory; regenerate via
+# `python scripts/z_generate_manuscript_variables.py` and refresh `hydrated/`.
+files: ["hydrated/00_abstract.md", "hydrated/01_introduction.md", "hydrated/02_methodology.md", "hydrated/03_results.md", "hydrated/04_conclusion.md", "hydrated/05_experimental_setup.md", "hydrated/06_reproducibility.md", "hydrated/07_scope_and_related_work.md", "hydrated/99_references.md"]
+
+publication:
+  journal: "BOND Mission Software Series"
+  year: "2026"
+  release_status: "source"
