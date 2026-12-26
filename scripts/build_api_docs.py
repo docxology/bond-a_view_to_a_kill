@@ -21,7 +21,9 @@ _HEADER = (
 )
 
 
-def _summary(node: ast.AST) -> str:
+def _summary(
+    node: ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef,
+) -> str:
     doc = ast.get_docstring(node) or ""
     for line in doc.strip().splitlines():
         if line.strip():

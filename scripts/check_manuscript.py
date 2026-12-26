@@ -20,7 +20,7 @@ from pathlib import Path
 try:
     import yaml
 except ImportError:  # pragma: no cover - actionable message for bare environments
-    yaml = None
+    yaml = None  # type: ignore[assignment]
 
 MANUSCRIPT_DIR = Path("docs/manuscript")
 DEFAULT_OUTPUT_DIR = Path("output/manuscript")
@@ -109,7 +109,8 @@ def validate(root: Path) -> list[dict[str, str]]:
             )
         )
         return checks
-    paper = config.get("paper") if isinstance(config.get("paper"), dict) else {}
+    paper_value = config.get("paper")
+    paper: dict[str, object] = paper_value if isinstance(paper_value, dict) else {}
     title = paper.get("title")
     paper_version = paper.get("version")
     checks.append(
