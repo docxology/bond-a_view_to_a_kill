@@ -135,3 +135,7 @@ work.
 
 The tree is **published**: `origin` is `docxology/bond-a_view_to_a_kill`, and
 changes land through an ordinary branch, pull request and merge.
+
+## License
+
+This repository is released under the MIT License; see [LICENSE](LICENSE).

@@ -1,0 +1,3 @@
+# Manuscript figures — bond-a_view_to_a_kill
+
+This directory is the canonical location for committed manuscript figure assets or figure registries as required by the docxology public-repository standard. Generated render artifacts belong under `output/` and must not be hand-edited; see [../README.md](../README.md) for the repository's manuscript build pipeline.

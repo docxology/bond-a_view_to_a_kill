@@ -61,3 +61,8 @@ uv run python scripts/z_generate_manuscript_variables.py
 Writes `output/data/manuscript_variables.json`, the token-resolved sections to
 `output/manuscript/`, and the five figures to `output/figures/`. Build the PDF
 from `output/manuscript/` with Pandoc.
+
+
+## Resolved compliance snapshot
+
+`config.yaml` lists the resolved copies under `hydrated/` so the manuscript can be validated and rendered offline by `scripts/check_manuscript.py` without token placeholders. The tokenized numbered sources in this directory remain canonical for the repository's own pipeline. Run `uv run python scripts/z_generate_manuscript_variables.py` to regenerate the token-resolved sections in `output/manuscript/`, then `python scripts/refresh_hydrated_manuscript.py` to refresh the tracked `docs/manuscript/hydrated/` snapshot listed in `config.yaml`.
