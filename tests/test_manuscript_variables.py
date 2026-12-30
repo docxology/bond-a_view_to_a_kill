@@ -51,7 +51,7 @@ def test_scenario_from_config_file_rejects_non_mapping_experiment(tmp_path: Path
         msv.scenario_from_config_file(bogus)
 
 
-def test_generate_variables_returns_expected_tokens() -> None:
+def test_generate_variables_returns_expected_tokens(tmp_path: Path) -> None:
     variables = msv.generate_variables(require_outputs=True)
     for key in (
         "ZORIN_TITLE",
@@ -71,6 +71,27 @@ def test_generate_variables_returns_expected_tokens() -> None:
         assert key in variables
         assert variables[key] != ""
     assert variables["ZORIN_CODENAME"] == "ZORIN"
+
+    config = msv.load_manuscript_config()
+    assert variables["CONFIG_FIRST_AUTHOR"] == config["authors"][0]["name"]
+    alternate = tmp_path / "config.yaml"
+    payload = metrics.run_mission_metrics(metrics.DEFAULT_SCENARIO)
+
+    def author_token() -> str:
+        alternate.write_text(yaml.safe_dump(config), encoding="utf-8")
+        return msv.generate_variables(config_path=alternate, metrics=payload)["CONFIG_FIRST_AUTHOR"]
+
+    config["authors"] = [{"name": "First Writer"}, {"name": "Second Writer"}]
+    assert author_token() == "First Writer"
+    del config["authors"]
+    assert author_token() == ""
+    for authors in ([], [{}]):
+        config["authors"] = authors
+        assert author_token() == ""
+    for malformed in ("Writer", [42], [{"name": 42}]):
+        config["authors"] = malformed
+        with pytest.raises(ValueError, match="authors"):
+            author_token()
 
 
 def test_manuscript_date_is_the_committed_config_value() -> None:
@@ -218,11 +239,18 @@ def test_manuscript_source_image_links_are_canonical() -> None:
     assert "../../output/figures/choke_points.png" in syntax
     assert "../figures/choke_points.png" in syntax
 
+    results = (MANUSCRIPT / "03_results.md").read_text(encoding="utf-8")
+    assert len(image_re.findall(results)) == 5
+    assert len(re.findall(r"^\|(?:---\|)+$", results, re.MULTILINE)) == 4
+    guide = (MANUSCRIPT / "README.md").read_text(encoding="utf-8")
+    row = next(line for line in guide.splitlines() if line.startswith("| `03_results.md` |"))
+    assert "five figures, four tables" in row
+
 
 def test_documentation_relative_links_resolve() -> None:
     """Navigation links in maintained docs must target tracked files."""
     link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
-    files = [PACKAGE_ROOT / "AGENTS.md", PACKAGE_ROOT / "README.md"]
+    files = [PACKAGE_ROOT / "AGENTS.md", PACKAGE_ROOT / "README.md", PACKAGE_ROOT / "TODO.md"]
     files += sorted((PACKAGE_ROOT / "docs").rglob("*.md"))
     missing: list[str] = []
     for source in files:

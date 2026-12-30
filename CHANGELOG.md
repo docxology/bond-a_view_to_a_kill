@@ -6,6 +6,11 @@ declared in `pyproject.toml`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Read the first manuscript author from the selected configuration, correct the results table count, and move completed work out of the backlog.
+- Include the `bond-api` README’s linked `TODO.md` in the vendor copy and its checks. The new upstream pin preserves all previously copied files.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

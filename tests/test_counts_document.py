@@ -66,6 +66,13 @@ def test_counts_document_matches_a_fresh_render() -> None:
     # Positive control: the comparison above must be able to fail.
     assert _render_from(rows, tests + 1) != text
 
+    todo = (PROJECT_ROOT / "TODO.md").read_text(encoding="utf-8")
+    intro, work = todo.split("## Open work", 1)
+    assert "](docs/_generated/COUNTS.md)" in intro
+    assert not re.search(r"\d+ tests passing|\d+\.\d+% (?:line|coverage)", intro)
+    open_items = work.split("\n## ", 1)[0]
+    assert not re.search(r"^#### (?:C[1-4]|V[1-3])\b", open_items, re.MULTILINE)
+
 
 def test_counts_document_inventories_are_live() -> None:
     rows = _rows()
