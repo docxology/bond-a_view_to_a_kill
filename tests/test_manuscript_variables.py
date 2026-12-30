@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
 import yaml
 
+from a_view_to_a_kill import __version__
 from a_view_to_a_kill import manuscript_variables as msv
 from a_view_to_a_kill import metrics
 from a_view_to_a_kill import mission
@@ -53,6 +56,39 @@ def test_scenario_from_config_file_rejects_non_mapping_experiment(tmp_path: Path
 
 def test_generate_variables_returns_expected_tokens(tmp_path: Path) -> None:
     variables = msv.generate_variables(require_outputs=True)
+    root = Path(__file__).resolve().parents[1]
+    record = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+    config = yaml.safe_load((root / "docs/manuscript/config.yaml").read_text())
+    version = record["version"]
+    assert version == __version__ == config["paper"]["version"] == "2026.12.30"
+    assert config["publication"]["release_status"] == "unreleased"
+    assert config["publication"]["intended_version"] == version
+    assert config["paper"]["date"] == "2026-08-04"
+    citation = yaml.safe_load((root / "CITATION.cff").read_text())
+    assert citation["version"] == version
+    assert "date-released" not in citation
+    for filename in ("codemeta.json", ".zenodo.json"):
+        assert json.loads((root / filename).read_text())["version"] == version
+    assert json.loads((root / ".zenodo.json").read_text())["access_right"] == "open"
+    assert f"## [{version}] (planned)" in (root / "CHANGELOG.md").read_text()
+    assert version == variables["ZORIN_VERSION"] == metrics.PACKAGE_VERSION == mission.PACKAGE_VERSION
+
+    def load_metadata(name: str) -> dict:
+        return yaml.safe_load((root / name).read_text())
+
+    plan = load_metadata("experiment_plan.yaml")
+    original = load_metadata("data/experiment_plan.yaml")
+    profile = load_metadata("domain_profile.yaml")
+    scenarios = original["conditions"]
+    assert [row["name"] for row in plan["conditions"]] == list(scenarios)
+    assert [row["description"] for row in plan["conditions"]] == [row["primary_metric"] for row in scenarios.values()]
+    assert plan["ablations"] == [row["ablation"] for row in scenarios.values()]
+    assert plan["baselines"] == [original["baseline"]]
+    assert {tag.removeprefix("fig:") for tag in plan["expected_figures"]} == {
+        Path(name).stem for name in original["expected_figures"]
+    }
+    assert profile["artifact_expectations"] == load_metadata("data/domain_profile.yaml")["artifact_expectations"]
+    assert profile["benchmark_rubric"]["coverage_fail_under"] == 90
     for key in (
         "ZORIN_TITLE",
         "ZORIN_CODENAME",

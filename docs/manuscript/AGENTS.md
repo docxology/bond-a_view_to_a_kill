@@ -1,7 +1,7 @@
 ---
 title: "Manuscript: a_view_to_a_kill (ZORIN)"
 type: "manuscript_guide"
-version: "0.1.0"
+version: "2026.12.30"
 ---
 
 # Manuscript directory — ZORIN

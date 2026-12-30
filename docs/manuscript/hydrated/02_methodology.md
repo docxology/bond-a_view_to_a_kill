@@ -66,7 +66,7 @@ non-acquired competitors in the market. Both are therefore *post-acquisition*
 measures: the remaining independent fabricators still hold capacity in the
 denominator, so the result stops short of a 100% monopoly. This acquisition
 set is a *scenario* input (`manuscript/config.yaml`), not the optimizer's
-output; Section [@sec:results] reports how far apart the two are.
+output; [@sec:results] reports how far apart the two are.
 
 ## Flood-the-mine water-ingress dynamics
 
@@ -79,7 +79,9 @@ Water enters at designated ingress chambers at total rate $Q$ (split evenly),
 and flows through each tunnel from the higher-head end to the lower under a
 simplified weir law
 
-$$ q_{ij} = C\, a_{ij}\, \sqrt{\max(h_i - h_j,\, 0)}, $$
+$$
+q_{ij} = C\, a_{ij}\, \sqrt{\max(h_i - h_j,\, 0)},
+$$
 
 with discharge coefficient $C = 0.60$. Each timestep's tentative flows are
 scaled so no chamber lends more water than it holds, making the scheme
@@ -112,7 +114,9 @@ $n$ races and natural race-to-race variability $\sigma$, the standard error of
 the mean performance is $\sigma/\sqrt{n}$, so applying a boost $b$ gives a
 detection risk
 
-$$ \mathrm{risk}(b) = \Phi\!\left(\frac{b - \theta}{\sigma/\sqrt{n}}\right), $$
+$$
+\mathrm{risk}(b) = \Phi\!\left(\frac{b - \theta}{\sigma/\sqrt{n}}\right),
+$$
 
 the probability a normal draw with mean $b$ clears the threshold — the
 detection-theoretic reading of stewards' scrutiny [@greenswets1966].
@@ -144,7 +148,7 @@ not merely on this dataset (verified exhaustively in `test_acquisition.py`); wit
 1741.4, a gain of 728.6 over buying nothing, while the
 greedy baseline reaches 1741.4 (regret 0.0). The same
 optimality argument bounds the *scenario* acquisition
-(`amd_fab, nec_fab`) from above, which is how Section [@sec:results]
+(`amd_fab, nec_fab`) from above, which is how [@sec:results]
 scores the scheme's shortfall; the optimizer is a bound on the scenario, not a
 description of it.
 
@@ -157,8 +161,10 @@ coefficient, and the fab becomes inoperable when that table reaches its
 `foundation_elevation` — the coarse form of the groundwater-inundation damage
 relation [@kreibich2008]:
 
-$$ \mathrm{table}_{f}(t) = \ell_f \cdot h_{c(f)}(t), \qquad \text{inoperable if }
-   \mathrm{table}_{f}(t) \ge z_f. $$
+$$
+\mathrm{table}_{f}(t) = \ell_f \cdot h_{c(f)}(t), \qquad \text{inoperable if }
+   \mathrm{table}_{f}(t) \ge z_f.
+$$
 
 `valley_capacity_loss` reports the fraction of total fabricating capacity
 inoperable by a decision time — for the default scenario 3

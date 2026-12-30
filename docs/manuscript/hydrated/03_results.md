@@ -53,7 +53,7 @@ speed-index boost to Pegasus buys win probability `+0.035` while
 carrying only $0.001$ detection risk, for a positive
 expected value of $2924$ — a sustainable cover. Pushing
 the boost toward the detection threshold collapses expected value as the
-scheme is caught (see the methodology analysis in Section [@sec:methods]).
+scheme is caught (see the methodology analysis in [@sec:methods]).
 
 ## Monopoly acquisition
 

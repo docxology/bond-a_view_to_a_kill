@@ -7,7 +7,7 @@
 paper:
   title: "A View to a Kill: ZORIN — Special-Agent Mission Software"
   subtitle: "Six Deterministic Models of the ZORIN Scheme: Supply-Chain Choke Points, Budgeted Monopoly Acquisition, Flood-The-Mine Water Ingress, Valley Capacity Loss, Race-Form Cover Risk, and Cover Finance"
-  version: "0.1.0"
+  version: "2026.12.30"
   date: "2026-08-04"
 
 authors:
@@ -80,4 +80,5 @@ files: ["hydrated/00_abstract.md", "hydrated/01_introduction.md", "hydrated/02_m
 publication:
   journal: "BOND Mission Software Series"
   year: "2026"
-  release_status: "source"
+  release_status: "unreleased"
+  intended_version: "2026.12.30"

@@ -123,7 +123,7 @@ def generate_variables(
     require_outputs: bool = True,
     metrics: dict[str, Any] | None = None,
 ) -> dict[str, str]:
-    """Compute the ``{{TOKEN}}`` → value mapping for the ZORIN manuscript.
+    """Map each ZORIN manuscript token to its computed value.
 
     Args:
         config_path: Override for ``docs/manuscript/config.yaml``.

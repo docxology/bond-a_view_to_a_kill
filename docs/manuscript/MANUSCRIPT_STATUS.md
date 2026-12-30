@@ -1,6 +1,6 @@
 # Manuscript Status — a_view_to_a_kill (ZORIN)
 
-Repo type: PROJECT BOND film mission package (`a_view_to_a_kill` 0.1.0 — a
+Repo type: PROJECT BOND film mission package (`a_view_to_a_kill` 2026.12.30 — a
 deterministic mission-software package for *A View to a Kill* (1985), mission
 codename **ZORIN**; Python).
 
@@ -10,7 +10,8 @@ Manuscript title: *A View to a Kill: ZORIN — Special-Agent Mission Software*.
 
 The maintained manuscript source is this directory, `docs/manuscript/`, moved
 from the repository root `manuscript/` on 2026-12-11. At revision
-`204d62a73d776c5a2c1b06b3eebf0002c81cd1c0` it holds 17 tracked files: the
+`0763bce4b82420007fb2f0102f10a6f7a7cbf0f4` it held 18 tracked files, including
+this status page and the
 numbered sections `00_abstract.md` through `99_references.md`, `config.yaml`
 (paper identity and the parameters the code reads), `references.bib`,
 `preamble.md`, `config.yaml.example`, `layer_contract.yaml`, and the

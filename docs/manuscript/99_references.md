@@ -1,8 +1,8 @@
 # References
 
 Every entry below is a real, checkable source and mirrors an entry in
-`manuscript/references.bib` (same key, same bibliographic data). Cited keys
-appear in the prose as `[@key]`.
+`docs/manuscript/references.bib` (same key, same bibliographic data). The
+prose uses Pandoc citations keyed to that bibliography.
 
 [brandes]: U. Brandes, *A faster algorithm for betweenness centrality*,
 Journal of Mathematical Sociology, 25(2), 163-177, 2001. — the

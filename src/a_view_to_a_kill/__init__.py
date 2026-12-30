@@ -31,7 +31,7 @@ is. ``tests/test_bond_api_fallback.py`` pins this behavior.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "2026.12.30"
 
 import importlib
 from types import ModuleType
