@@ -158,6 +158,17 @@ def generate_variables(
     if not isinstance(experiment, dict):
         raise ValueError("manuscript config 'experiment' section must be a mapping")
 
+    authors = config.get("authors", [])
+    if not isinstance(authors, list):
+        raise ValueError("manuscript config 'authors' must be a list")
+    first_author = ""
+    if authors:
+        if not isinstance(authors[0], dict):
+            raise ValueError("manuscript config 'authors[0]' must be a mapping")
+        first_author = authors[0].get("name", "")
+        if not isinstance(first_author, str):
+            raise ValueError("manuscript config 'authors[0].name' must be a string")
+
     # The manuscript's provenance date is a *committed* value, not a clock
     # reading. It must be present: falling back to an empty string would put a
     # hollow "Manuscript source date  (UTC)" line on the page, and falling back
@@ -194,7 +205,7 @@ def generate_variables(
         "ZORIN_VERSION": str(paper.get("version", "")),
         "ZORIN_CODENAME": "ZORIN",
         "ZORIN_FILM": "A View to a Kill (1985)",
-        "CONFIG_FIRST_AUTHOR": "Daniel Ari Friedman",
+        "CONFIG_FIRST_AUTHOR": first_author,
         "CONFIG_KEYWORDS": ", ".join(config.get("keywords", [])),
         "CONFIG_FLOOD_HORIZON": str(experiment.get("flood_horizon", "")),
         "CONFIG_FLOOD_INGRESS_RATE": str(experiment.get("flood_ingress_rate", "")),

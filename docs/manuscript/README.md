@@ -18,7 +18,7 @@ computational models, each backed by one pure module under
 | `00_abstract.md` | One-paragraph summary of all six models with headline tokens |
 | `01_introduction.md` | The film's scheme, the six models, reader's guide |
 | `02_methodology.md` | The mathematics of each model (`{#sec:methods}`) |
-| `03_results.md` | Measured outputs, five figures, five tables (`{#sec:results}`) |
+| `03_results.md` | Measured outputs, five figures, four tables (`{#sec:results}`) |
 | `04_conclusion.md` | What the exercise shows and the guardrails it met |
 | `05_experimental_setup.md` | Fixed datasets, config parameters, environment |
 | `06_reproducibility.md` | Determinism, artifact regeneration, token provenance |
