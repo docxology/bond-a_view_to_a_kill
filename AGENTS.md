@@ -96,3 +96,8 @@ git status --short                                         # clean after a path-
 
 See also [`README.md`](README.md), [`TODO.md`](TODO.md),
 [`docs/`](docs/README.md), and [`docs/manuscript/AGENTS.md`](docs/manuscript/AGENTS.md).
+
+## Repository safeguards
+
+Never commit secrets, force-push, move tags, bypass failing checks or
+hand-edit generated files. Use the package generators and verification steps.

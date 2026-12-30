@@ -16,6 +16,7 @@
     "race-form cover analytics",
     "deterministic simulation"
   ],
+  "version": "2026.12.30",
   "upload_type": "software",
   "access_right": "open"
 }

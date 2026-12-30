@@ -63,7 +63,7 @@ __all__ = [
 ]
 
 #: Package software version, surfaced in provenance.
-PACKAGE_VERSION = "0.1.0"
+PACKAGE_VERSION = "2026.12.30"
 
 #: Deterministic mission seed (the film's release year disables randomness).
 SEED = 1985

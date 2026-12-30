@@ -4,7 +4,7 @@
 paper:
   title: "A View to a Kill: ZORIN — Special-Agent Mission Software"
   subtitle: "Microchip Supply-Chain Security, Flood-The-Mine Water Ingress, and Race-Form Cover Analytics"
-  version: "0.1.0"
+  version: "2026.12.30"
   date: "2026-08-04"
 
 authors:
@@ -39,3 +39,12 @@ experiment:
 testing:
   max_test_failures: 0
   max_project_test_failures: 0
+
+# Resolved copies for the public reading order.
+files: ["hydrated/00_abstract.md", "hydrated/01_introduction.md", "hydrated/02_methodology.md", "hydrated/03_results.md", "hydrated/04_conclusion.md", "hydrated/05_experimental_setup.md", "hydrated/06_reproducibility.md", "hydrated/07_scope_and_related_work.md", "hydrated/99_references.md"]
+
+publication:
+  journal: "BOND Mission Software Series"
+  year: "2026"
+  release_status: "unreleased"
+  intended_version: "2026.12.30"

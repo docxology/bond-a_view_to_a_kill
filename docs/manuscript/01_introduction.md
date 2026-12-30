@@ -66,7 +66,7 @@ core.
 protocol imports, no I/O, and no randomness. `mission.py` adapts them to the
 BOND-API contract — it is the only module that imports `bond_api`.
 `manuscript_variables.py` computes the manuscript variable tokens that fill
-this document, and `figures/plots.py` renders the five figures. Section
-[@sec:methods] develops all six models; Section [@sec:results] reports their
-measured outputs; Section [@sec:scope] states what the models do and do not
+this document, and `figures/plots.py` renders the five figures.
+The section on methodology ([@sec:methods]) develops all six models; [@sec:results] reports their
+measured outputs; [@sec:scope] states what the models do and do not
 claim.

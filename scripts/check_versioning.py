@@ -3,7 +3,7 @@
 
 Checks pyproject.toml (or package.json for Node repositories),
 package ``__version__`` when a package is present, CITATION.cff, and the
-newest released heading in CHANGELOG.md.
+newest planned or released version heading in CHANGELOG.md.
 """
 
 from __future__ import annotations
@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
             "versioning.changelog.latest",
             "required",
             newest == recorded,
-            f"newest CHANGELOG release {newest!r} vs {recorded!r}",
+            f"newest CHANGELOG version {newest!r} vs {recorded!r}",
         )
     )
     changelog_text = _read(root / "CHANGELOG.md")

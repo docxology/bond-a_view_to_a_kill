@@ -6,7 +6,7 @@
   "programmingLanguage": "Python",
   "runtimePlatform": "Python >= 3.10",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "0.1.0",
+  "version": "2026.12.30",
   "description": "ZORIN — special-agent mission software: microchip supply-chain security, mine-flood water ingress, and race-form cover analytics (A View to a Kill, 1985)",
   "author": [
     {
@@ -23,5 +23,5 @@
     "race-form cover analytics",
     "deterministic simulation"
   ],
-  "dateModified": "2026-12-26"
+  "dateModified": "2026-12-30"
 }

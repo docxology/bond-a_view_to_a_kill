@@ -6,6 +6,14 @@ declared in `pyproject.toml`.
 
 ## [Unreleased]
 
+## [2026.12.30] (planned)
+
+### Changed
+
+- Use calendar versions for development and keep the original manuscript date.
+- Separate the Template review plan from the full native declarations in `data/`.
+- Refresh the API reference and check the development version against the citation and catalog records.
+
 ### Fixed
 
 - Read the first manuscript author from the selected configuration, correct the results table count, and move completed work out of the backlog.
